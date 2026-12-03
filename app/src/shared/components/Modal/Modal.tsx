@@ -1,6 +1,6 @@
 // File : /TeamSamsara.Workflow/app/src/shared/components/Modal/Modal.tsx
-// Version : 1.1.0
-// Latest commit: fix/modal-and-account-notifications
+// Version : 1.2.0
+// Latest commit: feature/1.2-patch-notes-look
 // Author : Gerrah
 // Purpose : The generic dialog: a titled card over a dimmed page, built on the browser's own
 // dialog so focus stays inside and the page behind cannot be used. It opens when it appears
@@ -20,7 +20,8 @@ import { ModalText } from "./modalContent";
 import styles from "./Modal.module.css";
 
 interface ModalProps {
-  title: string;
+  /** Usually words; a heading of its own (What's new) may style parts of it. */
+  title: ReactNode;
   /** A line under the title saying what happens next. */
   description?: ReactNode;
   /** What the dialog says and does: text and fields. */

@@ -1,10 +1,12 @@
 // File : /TeamSamsara.Workflow/functions/src/emails/layout.ts
-// Version : 1.0.0
-// Latest commit: feature/branded-emails
+// Version : 1.1.0
+// Latest commit: feature/1.2-patch-notes-look
 // Author : Gerrah
 // Purpose : The look every Playbook email shares: a dark header with the logo
 // and wordmark, a white card, a footer, and the pieces the emails are built
-// from (heading, paragraph, button, boxes, a card for a task or event). Built
+// from (heading, paragraph, button, boxes, a card for a task or event, and
+// for release notes a section title, numbered highlights and two lists side
+// by side). Built
 // from tables with inline styles, which is what email apps reliably show.
 // Every piece escapes the text it is given; html() marks text already built.
 
@@ -173,6 +175,47 @@ export const card = (
         ? `<div style="margin-top:6px;font-family:${L.text};font-size:14px;color:${L.body}">${out(sub)}</div>`
         : "") +
       `</td></tr>${factRow}</table>`,
+  );
+};
+
+/** A small uppercase title over a part of the email. */
+export const sectionTitle = (value: string): Html =>
+  block(
+    `<div style="font-family:${L.display};font-size:20px;line-height:1.1;text-transform:uppercase;color:${L.ink}">${escape(value)}</div>`,
+    12,
+  );
+
+/** Numbered rows in a frame: a green number, a bold title, a line under it. */
+export const numbered = (
+  items: readonly { title: string; note?: string; text: string }[],
+): Html =>
+  block(
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid ${L.border};border-radius:12px;border-collapse:separate">${items
+      .map(
+        (item, index) =>
+          `<tr><td style="padding:16px 18px;${index > 0 ? `border-top:1px solid ${L.line};` : ""}"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>` +
+          `<td width="34" valign="top" style="padding:0 14px 0 0"><div style="width:34px;height:34px;line-height:34px;border-radius:8px;background:${L.accent};text-align:center;font-family:${L.display};font-size:17px;color:${L.ink}">${String(index + 1).padStart(2, "0")}</div></td>` +
+          `<td valign="top" style="font-family:${L.text};font-size:14px;line-height:1.5;color:${L.body}"><b style="font-size:15px;color:${L.ink}">${escape(item.title)}</b>${item.note ? ` <span style="font-size:12px;color:${L.muted}">· ${escape(item.note)}</span>` : ""}<div style="margin-top:3px">${escape(item.text)}</div></td>` +
+          `</tr></table></td></tr>`,
+      )
+      .join("")}</table>`,
+  );
+
+/** Two short lists side by side, each in a tinted box with a green title. */
+export const twoLists = (
+  lists: readonly { title: string; items: readonly string[] }[],
+): Html => {
+  const shown = lists.filter((list) => list.items.length > 0);
+  if (shown.length === 0) return html("");
+  return block(
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>${shown
+      .map(
+        (list, index) =>
+          `<td width="${Math.floor(100 / shown.length)}%" valign="top" style="padding:0 ${index < shown.length - 1 ? 7 : 0}px 0 ${index > 0 ? 7 : 0}px"><div style="padding:16px 18px;background:${L.soft};border-radius:10px;font-family:${L.text}">` +
+          `<div style="font-size:12px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:${L.accentInk};margin:0 0 6px">${escape(list.title)}</div>` +
+          `<div style="font-size:14px;line-height:1.7;color:${L.body}">${list.items.map(escape).join("<br>")}</div></div></td>`,
+      )
+      .join("")}</tr></table>`,
   );
 };
 

@@ -1,14 +1,15 @@
 // File : /TeamSamsara.Workflow/functions/src/emails/templates.test.ts
-// Version : 1.0.0
-// Latest commit: feature/branded-emails
+// Version : 1.1.0
+// Latest commit: feature/1.2-patch-notes-look
 // Author : Gerrah
 // Purpose : The emails carry the right words and links, and never let a
-// name or note turn into HTML.
+// name or note turn into HTML. The release email lists what each person sees.
 
 import { describe, expect, it } from "vitest";
 import {
   inviteEmail,
   notificationEmail,
+  releaseEmail,
   resetEmail,
   testEmail,
 } from "./templates.js";
@@ -99,5 +100,60 @@ describe("notification emails", () => {
       "I&#39;m added to an event, or one I&#39;m in changes",
     );
     expect(email.text).toContain("Starts: in 1 hour");
+  });
+});
+
+describe("the release email", () => {
+  const release = {
+    version: "1.2.0",
+    date: "2026-11-27",
+    summary: "Tasks can wait <for> each other.",
+    changes: [
+      {
+        kind: "new" as const,
+        highlight: true,
+        title: "Waiting",
+        tagline: "Some tasks wait.",
+        body: "Long text.",
+      },
+      {
+        kind: "new" as const,
+        highlight: true,
+        title: "View as",
+        audience: "admins" as const,
+        body: "See it as a role.",
+      },
+      { kind: "new" as const, title: "Priority", body: "High first." },
+      { kind: "improved" as const, title: "Editor", body: "Redesigned." },
+      {
+        kind: "fixed" as const,
+        title: "Fix",
+        body: "Saving no longer adds tasks.",
+      },
+    ],
+  };
+
+  it("leads with the version, then the highlights and the rest", () => {
+    const email = releaseEmail(
+      from,
+      release,
+      "https://playbook.test/docs/whats-new",
+    );
+    expect(email.subject).toBe("Playbook 1.2 is here");
+    expect(email.html).toContain("Some tasks wait.");
+    expect(email.html).toContain("Administrators");
+    expect(email.html).toContain("Priority");
+    expect(email.html).toContain("Saving no longer adds tasks.");
+    expect(email.html).toContain("&lt;for&gt;");
+    expect(email.text).toContain("1. Waiting: Some tasks wait.");
+  });
+
+  it("uses the release's own subject when it has one", () => {
+    const email = releaseEmail(
+      from,
+      { ...release, subject: "Big news" },
+      "https://playbook.test",
+    );
+    expect(email.subject).toBe("Big news");
   });
 });
