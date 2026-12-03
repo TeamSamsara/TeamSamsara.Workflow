@@ -1,6 +1,6 @@
 // File : /TeamSamsara.Workflow/functions/src/index.ts
-// Version : 1.13.0
-// Latest commit: feature/1.2-patch-notes-look
+// Version : 1.13.1
+// Latest commit: feature/1.2-callables-public
 // Author : Gerrah
 // Purpose : Playbook's server functions. They watch tasks and events and
 // write notifications for the people a change concerns (never the person who
@@ -124,6 +124,13 @@ const appUrl = defineString("APP_URL", {
     "Playbook's web address, for links in emails, like https://playbook.yourdomain",
   default: "http://localhost:5173",
 });
+/**
+ * Functions the app calls (onCall) are open to anyone at Google's level, so
+ * the browser can reach them, signed in or not (Forgot password is used signed
+ * out); each one checks who's asking itself. Said on every one, so a deploy
+ * always sets it, even where it was taken off.
+ */
+const Callable = { invoker: "public" } as const;
 /** The local emulators never send real email, whatever key they can see. */
 const isEmulator = process.env.FUNCTIONS_EMULATOR === "true";
 
@@ -1429,7 +1436,7 @@ export const sendReminders = onSchedule(
 
 /** Sends the signed-in person a test email, to check email works. */
 export const sendTestEmail = onCall(
-  { secrets: [resendKey] },
+  { ...Callable, secrets: [resendKey] },
   async (request) => {
     const uid = request.auth?.uid;
     if (!uid) throw new HttpsError("unauthenticated", "Sign in first.");
@@ -1484,35 +1491,41 @@ async function passwordLink(
 /** Whether the member's roles grant one of the permissions (Administrator counts). */
 
 /** Emails an invited person the link to choose their password. Manage members only. */
-export const sendInvite = onCall({ secrets: [resendKey] }, async (request) => {
-  const uid = request.auth?.uid;
-  if (!uid) throw new HttpsError("unauthenticated", "Sign in first.");
-  const email = text((request.data as { email?: unknown })?.email)?.trim();
-  if (!email) throw new HttpsError("invalid-argument", "Which email?");
-  const actor = await requireActor(db, uid);
-  requireAllowed(actor, { action: "member.invite", roles: [] });
-  const caller = (await db.doc(`members/${uid}`).get()).data() ?? {};
-  const invited = await db
-    .collection("members")
-    .where("email", "==", email)
-    .where("status", "==", "invited")
-    .limit(1)
-    .get();
-  if (invited.empty)
-    throw new HttpsError("not-found", "Nobody is waiting on an invite there.");
-  const link = await passwordLink(email, "invite");
-  if (!link)
-    throw new HttpsError("not-found", "There's no account for that email.");
-  const inviter =
-    text(caller.gameName) ?? text(caller.displayName) ?? text(caller.email);
-  await sendEmail(
-    email,
-    inviteEmail(await sender(), { email, inviter, link }),
-  ).catch((error: unknown) => {
-    throw new HttpsError("internal", String(error));
-  });
-  return { sentTo: email };
-});
+export const sendInvite = onCall(
+  { ...Callable, secrets: [resendKey] },
+  async (request) => {
+    const uid = request.auth?.uid;
+    if (!uid) throw new HttpsError("unauthenticated", "Sign in first.");
+    const email = text((request.data as { email?: unknown })?.email)?.trim();
+    if (!email) throw new HttpsError("invalid-argument", "Which email?");
+    const actor = await requireActor(db, uid);
+    requireAllowed(actor, { action: "member.invite", roles: [] });
+    const caller = (await db.doc(`members/${uid}`).get()).data() ?? {};
+    const invited = await db
+      .collection("members")
+      .where("email", "==", email)
+      .where("status", "==", "invited")
+      .limit(1)
+      .get();
+    if (invited.empty)
+      throw new HttpsError(
+        "not-found",
+        "Nobody is waiting on an invite there.",
+      );
+    const link = await passwordLink(email, "invite");
+    if (!link)
+      throw new HttpsError("not-found", "There's no account for that email.");
+    const inviter =
+      text(caller.gameName) ?? text(caller.displayName) ?? text(caller.email);
+    await sendEmail(
+      email,
+      inviteEmail(await sender(), { email, inviter, link }),
+    ).catch((error: unknown) => {
+      throw new HttpsError("internal", String(error));
+    });
+    return { sentTo: email };
+  },
+);
 
 const resetEvery = 2 * 60 * 1000;
 
@@ -1522,7 +1535,7 @@ const resetEvery = 2 * 60 * 1000;
  * never tells which emails do. One email per account every two minutes.
  */
 export const sendPasswordReset = onCall(
-  { secrets: [resendKey] },
+  { ...Callable, secrets: [resendKey] },
   async (request) => {
     const email = text((request.data as { email?: unknown })?.email)?.trim();
     if (!email || !email.includes("@"))
@@ -1556,7 +1569,7 @@ const remindEvery = 60 * 60 * 1000;
 
 /** Reminds who hasn't replied to an event; planners only, once an hour. */
 export const remindReplies = onCall(
-  { secrets: [resendKey] },
+  { ...Callable, secrets: [resendKey] },
   async (request) => {
     const uid = request.auth?.uid;
     if (!uid) throw new HttpsError("unauthenticated", "Sign in first.");
@@ -1611,7 +1624,7 @@ export const remindReplies = onCall(
 );
 
 /** Ends the signed-in person's sign-ins everywhere (each device within the hour). */
-export const signOutEverywhere = onCall(async (request) => {
+export const signOutEverywhere = onCall(Callable, async (request) => {
   const uid = request.auth?.uid;
   if (!uid) throw new HttpsError("unauthenticated", "Sign in first.");
   await getAuth().revokeRefreshTokens(uid);
