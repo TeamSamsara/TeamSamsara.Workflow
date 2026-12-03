@@ -1,6 +1,6 @@
 // File : /TeamSamsara.Workflow/functions/src/maintenance/index.ts
-// Version : 1.1.0
-// Latest commit: feature/audit-fixes
+// Version : 1.1.1
+// Latest commit: feature/1.2-callables-public
 // Author : Gerrah
 // Purpose : The weekly check-up (Sundays at 4 AM Toronto time) and Run now
 // for Administrators. Each run looks for data pointing at deleted things and
@@ -113,7 +113,7 @@ export const weeklyCleanup = onSchedule(
 );
 
 /** Run now, for Administrators. */
-export const runCleanup = onCall(async (request) => {
+export const runCleanup = onCall({ invoker: "public" }, async (request) => {
   const db = getFirestore();
   const actor = await requireActor(db, request.auth?.uid);
   requireAllowed(actor, { action: "settings.admin" });

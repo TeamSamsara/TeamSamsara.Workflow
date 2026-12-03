@@ -1,6 +1,6 @@
 // File : /TeamSamsara.Workflow/functions/src/updates/index.ts
-// Version : 1.3.0
-// Latest commit: feature/1.2-workload-b
+// Version : 1.3.1
+// Latest commit: feature/1.2-callables-public
 // Author : Gerrah
 // Purpose : Platform updates: one-time changes to the stored data that ship
 // with a release. Each is listed here in order; config/platformUpdates keeps
@@ -111,15 +111,13 @@ export async function applyPending(): Promise<UpdateRow[]> {
     }
   } catch (error) {
     logger.error("Platform update failed", error);
-    await db
-      .doc(stateDoc)
-      .set(
-        {
-          lastError: String(error).slice(0, 500),
-          lastErrorAt: FieldValue.serverTimestamp(),
-        },
-        { merge: true },
-      );
+    await db.doc(stateDoc).set(
+      {
+        lastError: String(error).slice(0, 500),
+        lastErrorAt: FieldValue.serverTimestamp(),
+      },
+      { merge: true },
+    );
     throw error;
   } finally {
     await unlock();
@@ -158,7 +156,7 @@ export const applyPlatformUpdates = onSchedule(
 
 /** Settings › General: check (report only) or apply now. Administrators only. */
 export const platformUpdatesNow = onCall(
-  { timeoutSeconds: 540, secrets: [resendKey] },
+  { invoker: "public", timeoutSeconds: 540, secrets: [resendKey] },
   async (request) => {
     const actor = await requireActor(getFirestore(), request.auth?.uid);
     requireAllowed(actor, { action: "settings.admin" });
