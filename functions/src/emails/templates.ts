@@ -1,11 +1,14 @@
 // File : /TeamSamsara.Workflow/functions/src/emails/templates.ts
-// Version : 1.3.0
-// Latest commit: feature/1.2-workload-b
+// Version : 1.4.0
+// Latest commit: feature/1.2-patch-notes-look
 // Author : Gerrah
 // Purpose : Every email Playbook sends, built on the shared layout: the
-// invite, the forgot-password email, the test email, and one per kind of
-// notification. Each gives back its subject, the HTML and a plain-text copy.
+// invite, the forgot-password email, the test email, one per kind of
+// notification, and the release email (its highlights, what else is new,
+// improved and fixed). Each gives back its subject, the HTML and a
+// plain-text copy.
 
+import type { Release } from "../../../releases/index.js";
 import type { NotificationKind, SettingGroup } from "../model.js";
 import { SettingGroupOf } from "../model.js";
 import { answerWords, sentence, type Said } from "../text.js";
@@ -20,8 +23,11 @@ import {
   html,
   join,
   paragraph,
+  numbered,
   quote,
+  sectionTitle,
   strong,
+  twoLists,
   words,
   type Html,
 } from "./layout.js";
@@ -386,6 +392,99 @@ export function notificationEmail(
       said ? `“${said}”` : null,
       "",
       `${look.button}: ${note.link}`,
+      "",
+      `Change what Playbook emails you: ${settings}`,
+    ),
+  };
+}
+
+// #endregion
+
+// #region The release email
+
+/** "1.2.0" → "1.2"; "1.2.1" stays as it is. */
+const short = (version: string) => version.replace(/\.0$/, "");
+
+/**
+ * A new version: what it brings, as this person may see it (the release is
+ * already cut to what they see). The highlights each with their tagline,
+ * then what else is new and improved, and what's fixed.
+ */
+export function releaseEmail(
+  from: Sender,
+  release: Release,
+  link: string,
+): Email {
+  const version = short(release.version);
+  const day = new Intl.DateTimeFormat("en-US", {
+    timeZone: "UTC",
+    month: "short",
+    day: "numeric",
+  }).format(new Date(`${release.date}T12:00:00Z`));
+  const highlights = release.changes.filter((change) => change.highlight);
+  const others = (kind: "new" | "improved") =>
+    release.changes
+      .filter((change) => change.kind === kind && !change.highlight)
+      .map((change) => change.title);
+  const fixes = release.changes.filter((change) => change.kind === "fixed");
+  const subject = release.subject ?? `Playbook ${version} is here`;
+  const settings = `${from.appUrl}/account#notifications`;
+  return {
+    subject,
+    html: emailPage({
+      ...from,
+      preview: release.summary,
+      body: join(
+        eyebrow(`New version · ${day}`),
+        heading(`Playbook ${version}`, "is here", 46),
+        paragraph(release.summary, "lead"),
+        highlights.length ? sectionTitle("The highlights") : null,
+        highlights.length
+          ? numbered(
+              highlights.map((change) => ({
+                title: change.title,
+                note:
+                  change.audience === "admins" ? "Administrators" : undefined,
+                text: change.tagline ?? change.body,
+              })),
+            )
+          : null,
+        twoLists([
+          { title: "Also new", items: others("new") },
+          { title: "Improved", items: others("improved") },
+        ]),
+        ...fixes.map((change) => box("Fixed", change.body, "good")),
+        button("See what's new", link),
+        paragraph(
+          `Each change explained, with pictures, in Playbook under Help › What's new.`,
+          "small",
+        ),
+      ),
+      footer: [
+        words(
+          `You get this because "${settingNames[SettingGroupOf.release]}" is on for email. `,
+          html(
+            `<a href="${settings}" style="color:#3d6b1f">Change what Playbook emails you</a>`,
+          ),
+        ),
+        plainLink(link),
+      ],
+    }),
+    text: lines(
+      `Playbook ${version} is here.`,
+      release.summary,
+      "",
+      ...highlights.map(
+        (change, index) =>
+          `${index + 1}. ${change.title}: ${change.tagline ?? change.body}`,
+      ),
+      others("new").length ? `\nAlso new: ${others("new").join(", ")}` : null,
+      others("improved").length
+        ? `Improved: ${others("improved").join(", ")}`
+        : null,
+      ...fixes.map((change) => `Fixed: ${change.body}`),
+      "",
+      `See what's new: ${link}`,
       "",
       `Change what Playbook emails you: ${settings}`,
     ),

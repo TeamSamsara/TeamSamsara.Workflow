@@ -1,20 +1,103 @@
 /* File : /TeamSamsara.Workflow/app/src/features/whats-new/ui/WhatsNew.module.css
-   Version : 1.0.0
-   Latest commit: feature/whats-new
+   Version : 2.0.0
+   Latest commit: feature/1.2-patch-notes-look
    Author : Gerrah
-   Purpose : Look of What's new: the panel after a release, one change at a
-   time, and the page with every release. */
+   Purpose : Look of What's new: the panel after a release (a dark header, a
+   progress bar, one highlight at a time with its picture across the panel)
+   and the patch notes page (a dark header with the counts, then the
+   highlights, the other changes and the closing words). */
+
+/* The panel */
+
+.dialog {
+  padding: 0;
+}
+
+.dialog > div {
+  gap: 0;
+}
+
+/* The Modal's own header, dressed as the release's. */
+.dialog > div > header {
+  padding: var(--space-6) var(--space-6) var(--space-5);
+  background: var(--color-nav);
+  color: var(--color-nav-text);
+}
+
+.dialog > div > header h2 {
+  color: #ffffff;
+}
+
+.dialog > div > header p {
+  color: var(--color-nav-muted);
+}
+
+.dialog > div > header button {
+  border: var(--border-width) solid var(--color-nav-active);
+  color: #ffffff;
+}
+
+.dialog > div > footer {
+  margin: 0;
+  padding: var(--space-4) var(--space-6);
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.dialogTitle {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1-5);
+  font-family: var(--font-display);
+  font-size: 40px;
+  line-height: 1;
+}
+
+.eyebrow {
+  color: var(--color-accent);
+  font-family: var(--font-body);
+  font-size: var(--text-small);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.1em;
+}
+
+.accent {
+  color: var(--color-accent);
+}
 
 .panel {
   display: flex;
-  gap: var(--space-5);
-  align-items: stretch;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-6) var(--space-5);
+}
+
+.progress {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--space-1-5);
+}
+
+.step {
+  height: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-border);
+  cursor: pointer;
+}
+
+.step[data-done] {
+  background: var(--color-text);
+}
+
+.step:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: 2px;
 }
 
 .picture {
-  width: 360px;
-  min-height: 220px;
-  flex-shrink: 0;
+  padding: var(--space-4);
   border-radius: var(--radius-card);
   background: var(--color-page);
   overflow: hidden;
@@ -23,29 +106,45 @@
 .change {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  flex-grow: 1;
+  gap: var(--space-2);
   min-width: 0;
+}
+
+.changeMeta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2-5);
+  color: var(--color-text-muted);
+  font-size: var(--text-meta);
 }
 
 .changeTitle {
   margin: 0;
   font-family: var(--font-display);
-  font-size: var(--text-section-heading);
-  text-transform: uppercase;
+  font-size: 30px;
+  font-weight: var(--weight-regular);
   line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.tagline {
+  margin: 0;
+  color: var(--color-text);
+  font-weight: var(--weight-bold);
 }
 
 .body {
   margin: 0;
   color: var(--color-text-muted);
-  line-height: 1.5;
+  line-height: 1.55;
 }
 
-.more {
-  margin-top: auto;
-  font-weight: var(--weight-bold);
+.more,
+.howItWorks {
+  align-self: flex-start;
   color: var(--color-text);
+  font-size: var(--text-meta);
+  font-weight: var(--weight-bold);
 }
 
 .kind {
@@ -79,31 +178,6 @@
   flex-wrap: wrap;
 }
 
-.dots {
-  display: inline-flex;
-  gap: var(--space-2);
-}
-
-.dot {
-  width: 10px;
-  height: 10px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--color-border);
-  cursor: pointer;
-}
-
-.dot[aria-current="true"] {
-  width: 22px;
-  background: var(--color-text);
-}
-
-.dot:focus-visible {
-  outline: 2px solid var(--color-focus-ring);
-  outline-offset: 2px;
-}
-
 .everything {
   color: var(--color-text-muted);
   font-size: var(--text-meta);
@@ -115,20 +189,17 @@
   gap: var(--space-2);
 }
 
-/* The page */
+/* Skip beside Next: outlined, like a quiet button in any dialog's footer. */
+.buttons > button[data-variant="ghost"] {
+  border-color: var(--color-border-control);
+}
+
+/* The patch notes page */
 
 .page {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-}
-
-.pageHead {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-4);
-  flex-wrap: wrap;
+  gap: var(--space-6);
 }
 
 .pageTitle {
@@ -143,95 +214,253 @@
   color: var(--color-text-muted);
 }
 
-.release {
+.hero {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  padding-top: var(--space-4);
-  border-top: var(--border-width) solid var(--color-border);
+  padding: var(--space-8);
+  border-radius: var(--radius-card);
+  background: var(--color-nav);
+  color: var(--color-nav-text);
 }
 
-.releaseHead {
+.heroMeta {
   display: flex;
-  align-items: center;
-  gap: var(--space-3);
   flex-wrap: wrap;
-}
-
-.releaseTitle {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--text-section-heading);
-  text-transform: uppercase;
+  align-items: center;
+  gap: var(--space-2-5);
+  color: var(--color-nav-muted);
+  font-size: var(--text-meta);
 }
 
 .latest {
+  padding: 2px var(--space-3);
+  border-radius: var(--radius-pill);
   background: var(--color-accent);
   color: var(--color-text-on-accent);
-  border-radius: var(--radius-pill);
-  padding: 2px var(--space-3);
   font-size: var(--text-meta);
   font-weight: var(--weight-bold);
 }
 
-.date {
-  margin-left: auto;
-  color: var(--color-text-muted);
-  font-size: var(--text-meta);
+.heroTitle {
+  margin: 0;
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 56px;
+  font-weight: var(--weight-regular);
+  line-height: 0.98;
+  text-transform: uppercase;
 }
 
-.changes {
+.heroAccent {
+  color: var(--color-accent);
+}
+
+.heroLead {
+  margin: var(--space-1) 0 0;
+  color: #ffffff;
+  font-size: 18px;
+  line-height: 1.45;
+}
+
+.heroText {
   margin: 0;
+  max-width: 68ch;
+  color: var(--color-nav-text);
+  line-height: 1.6;
+}
+
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: var(--space-2) 0 0;
   padding: 0;
   list-style: none;
+}
+
+.count {
   display: flex;
   flex-direction: column;
-}
-
-.item {
-  display: flex;
-  gap: var(--space-3);
-  align-items: flex-start;
-  padding: var(--space-3) 0;
-  border-top: var(--border-width) solid var(--color-border);
-}
-
-.itemText {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  flex-grow: 1;
-  min-width: 0;
-}
-
-.itemTitle {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-weight: var(--weight-bold);
-}
-
-.admins {
-  background: var(--color-text);
-  color: var(--color-surface);
-  border-radius: var(--radius-pill);
-  padding: 1px var(--space-2);
+  padding: var(--space-2-5) var(--space-4);
+  border: var(--border-width) solid var(--color-nav-active);
+  border-radius: var(--radius-field);
+  color: var(--color-nav-muted);
   font-size: var(--text-small);
 }
 
-.itemLink {
-  flex-shrink: 0;
-  font-weight: var(--weight-bold);
+.count b {
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: var(--weight-regular);
+  line-height: 1.1;
+}
+
+.count:first-child b {
+  color: var(--color-accent);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-4);
+}
+
+.jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-right: auto;
   font-size: var(--text-meta);
+  font-weight: var(--weight-bold);
+}
+
+.jump a {
   color: var(--color-text);
 }
 
-@media (max-width: 720px) {
-  .panel {
-    flex-direction: column;
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  scroll-margin-top: var(--space-6);
+}
+
+.sectionTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: var(--weight-regular);
+  text-transform: uppercase;
+}
+
+.highlight {
+  display: flex;
+  flex-direction: column;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.highlightPicture {
+  padding: var(--space-5);
+  background: var(--color-page);
+}
+
+.highlightText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-5);
+}
+
+.changeHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: 18px;
+  font-weight: var(--weight-bold);
+}
+
+.highlight .changeHeading {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: var(--weight-regular);
+  text-transform: uppercase;
+}
+
+.admins {
+  padding: 1px var(--space-2);
+  border: var(--border-width) solid var(--color-border-control);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-muted);
+  font-family: var(--font-body);
+  font-size: var(--text-small);
+  font-weight: var(--weight-regular);
+  text-transform: none;
+}
+
+.text {
+  margin: 0;
+  color: var(--color-text-muted);
+  line-height: 1.6;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding-left: var(--space-5);
+  color: var(--color-text-muted);
+  line-height: 1.55;
+}
+
+.list b {
+  color: var(--color-text);
+}
+
+.changes {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  list-style: none;
+}
+
+.change {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-5);
+}
+
+.changes .change + .change {
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.area {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-meta);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.closing {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1-5);
+  padding-top: var(--space-5);
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+/* Breakpoints.small: the panel's and the page's headers tighten. */
+@media (max-width: 640px) {
+  .dialog > div > header,
+  .panel,
+  .dialog > div > footer {
+    padding-inline: var(--space-4);
   }
 
-  .picture {
-    width: 100%;
+  .dialogTitle {
+    font-size: 30px;
+  }
+
+  .hero {
+    padding: var(--space-5);
+  }
+
+  .heroTitle {
+    font-size: 40px;
   }
 }

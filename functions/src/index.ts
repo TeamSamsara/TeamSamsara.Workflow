@@ -1,6 +1,6 @@
 // File : /TeamSamsara.Workflow/functions/src/index.ts
-// Version : 1.12.0
-// Latest commit: feature/1.2-workload-checks
+// Version : 1.13.0
+// Latest commit: feature/1.2-patch-notes-look
 // Author : Gerrah
 // Purpose : Playbook's server functions. They watch tasks and events and
 // write notifications for the people a change concerns (never the person who
@@ -43,7 +43,7 @@ import {
   touchesQueue,
   type GroupRun,
 } from "./assign/runner.js";
-import { actorOf } from "../../engine/src/index.js";
+import { actorOf, permissionsOf } from "../../engine/src/index.js";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { defineSecret, defineString } from "firebase-functions/params";
 import {
@@ -65,6 +65,7 @@ import {
 import {
   inviteEmail,
   notificationEmail,
+  releaseEmail,
   resetEmail,
   testEmail,
   type Email,
@@ -97,6 +98,7 @@ import {
 import {
   compareVersions,
   latestRelease,
+  releaseForViewer,
   releases,
 } from "../../releases/index.js";
 import {
@@ -325,6 +327,8 @@ async function deliver(
   groupNames: ReadonlyMap<string, string> = new Map(),
   /** What only this person's copy says (a summary's counts). */
   extra: (memberId: string) => Record<string, unknown> = () => ({}),
+  /** An email of its own for this kind (the release email), per person. */
+  emailFor?: (member: Member, from: Sender, link: string) => Email,
 ): Promise<void> {
   const ids = [...new Set(memberIds)].filter((id) => id !== note.actorId);
   if (ids.length === 0) return;
@@ -350,17 +354,22 @@ async function deliver(
         });
       }
       if (choice.email[group] && member.email) {
-        const email = notificationEmail(from ?? (from = await sender()), {
-          kind: note.kind,
-          said: {
-            actor,
-            title: note.title,
-            detail: note.detail,
-            group: note.groupId ? (groupNames.get(note.groupId) ?? null) : null,
-            answer: note.answer ?? null,
-          },
-          link: linkFor(note),
-        });
+        from = from ?? (await sender());
+        const email = emailFor
+          ? emailFor(member, from, linkFor(note))
+          : notificationEmail(from, {
+              kind: note.kind,
+              said: {
+                actor,
+                title: note.title,
+                detail: note.detail,
+                group: note.groupId
+                  ? (groupNames.get(note.groupId) ?? null)
+                  : null,
+                answer: note.answer ?? null,
+              },
+              link: linkFor(note),
+            });
         await sendEmail(member.email, email).catch((error: unknown) =>
           logger.error("Email not sent", { id, error: String(error) }),
         );
@@ -1033,6 +1042,7 @@ export async function announceLatestRelease(): Promise<string | null> {
   });
   if (!claimed) return null;
   const members = await activeMembers();
+  const roles = readRoles((await db.doc("config/roles").get()).data());
   await deliver(
     members.map((member) => member.id),
     {
@@ -1046,6 +1056,18 @@ export async function announceLatestRelease(): Promise<string | null> {
       path: "/docs/whats-new",
     },
     members,
+    new Map(),
+    () => ({}),
+    // Each person's email lists what they see: Administrators get theirs too.
+    (member, from, link) =>
+      releaseEmail(
+        from,
+        releaseForViewer(
+          latest,
+          permissionsOf(member.roleIds, roles).has("administrator"),
+        ),
+        link,
+      ),
   );
   logger.info("Release announced", { version: latest.version });
   return latest.version;
