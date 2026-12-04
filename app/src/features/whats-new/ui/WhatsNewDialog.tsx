@@ -1,6 +1,6 @@
 // File : /TeamSamsara.Workflow/app/src/features/whats-new/ui/WhatsNewDialog.tsx
-// Version : 2.0.0
-// Latest commit: feature/1.2-patch-notes-look
+// Version : 2.1.0
+// Latest commit: feature/1.2-feature-pages
 // Author : Gerrah
 // Purpose : What's new, the first time someone opens Playbook after a
 // release: a header with the version, its date and how many changes, a bar
@@ -137,6 +137,7 @@ export function WhatsNewDialog() {
           {change.article ? (
             <Link
               to={docsPath(change.article)}
+              state={{ fromRelease: release.version }}
               className={styles.more}
               onClick={dismiss}
             >

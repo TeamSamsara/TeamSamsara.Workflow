@@ -1,6 +1,6 @@
 /* File : /TeamSamsara.Workflow/app/src/views/docs/DocsView.module.css
-   Version : 1.1.0
-   Latest commit: fix/docs-and-brush
+   Version : 1.2.0
+   Latest commit: feature/1.2-feature-pages
    Author : Gerrah
    Purpose : Documentation: search and "view as" in a row, then the article list (grouped by feature) beside the open article; stacked on narrow screens. */
 
@@ -121,6 +121,152 @@
   font-weight: var(--weight-regular);
   line-height: 1;
   text-transform: uppercase;
+}
+
+.back {
+  align-self: flex-start;
+  color: var(--color-text);
+  font-size: var(--text-meta);
+  font-weight: var(--weight-bold);
+}
+
+.newIn {
+  margin-right: var(--space-2);
+  padding: 1px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-text-on-accent);
+  font-weight: var(--weight-bold);
+  text-decoration: none;
+}
+
+/* The feature in a few lines, before the in-depth look. */
+.tldr {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: 68ch;
+  padding: var(--space-4) var(--space-5);
+  border: var(--border-width) solid
+    color-mix(in srgb, var(--color-accent) 45%, var(--color-surface));
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--color-accent) 14%, var(--color-surface));
+}
+
+.tldrLabel {
+  color: var(--color-accent-text);
+  font-size: var(--text-small);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.tldrList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1-5);
+  margin: 0;
+  padding-left: var(--space-5);
+  color: var(--color-text);
+  font-size: var(--text-body);
+  line-height: 1.55;
+}
+
+.overview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.inDepth {
+  margin: var(--space-2) 0 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-section-heading);
+  font-weight: var(--weight-regular);
+  text-transform: uppercase;
+}
+
+/* The feature at a glance: label and value, two to a row on wide screens. */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  max-width: 68ch;
+  margin: 0;
+}
+
+.fact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+  padding: var(--space-3) var(--space-3-5);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-field);
+}
+
+.fact dt {
+  color: var(--color-text-muted);
+  font-size: var(--text-small);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.fact dd {
+  margin: 0;
+  font-size: var(--text-meta);
+  line-height: 1.45;
+}
+
+.qa {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 68ch;
+}
+
+.question {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-bottom: var(--space-3);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.q {
+  margin: 0;
+  font-weight: var(--weight-bold);
+}
+
+.related {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  max-width: 68ch;
+  padding: var(--space-3-5) var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--color-page);
+}
+
+.relatedLabel {
+  color: var(--color-text-muted);
+  font-size: var(--text-small);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.relatedLink {
+  color: var(--color-text);
+  font-size: var(--text-meta);
+  font-weight: var(--weight-bold);
+}
+
+@media (max-width: 640px) {
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .subheading {

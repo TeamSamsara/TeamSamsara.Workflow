@@ -1,14 +1,17 @@
 // File : /TeamSamsara.Workflow/app/src/views/docs/DocsView.tsx
-// Version : 1.2.0
-// Latest commit: feature/release-1.2
+// Version : 1.3.0
+// Latest commit: feature/1.2-feature-pages
 // Author : Gerrah
 // Purpose : Documentation: the articles for what your roles let you do, in
 // groups, with a search; one article open beside the list, with "Show me in
-// the app" to play its walkthrough chapter. People who manage the workspace
-// can view it as any role sees it.
+// the app" to play its walkthrough chapter. An article opens with its TL;DR,
+// then the in-depth look; one about something new in the latest release says
+// so, and opened from the patch notes, it links back to them. People who
+// manage the workspace can view it as any role sees it.
 
+import { latestRelease, releases } from "@releases/index";
 import { useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import {
   ManagePermissions,
   resolvePermissions,
@@ -33,17 +36,59 @@ import { docsPath, WhatsNewArticle } from "@/shared/constants/routePaths";
 import { DocsViewText as Text } from "./docsViewContent";
 import styles from "./DocsView.module.css";
 
-function BlockView({ block }: { block: Block }) {
+/** Words between ** and ** in bold, the rest as written. */
+function Rich({ text }: { text: string }) {
+  const parts = text.split(/\*\*(.+?)\*\*/g);
+  return (
+    <>
+      {parts.map((part, index) =>
+        index % 2 === 1 ? <b key={index}>{part}</b> : part,
+      )}
+    </>
+  );
+}
+
+/** "Available: room for two more" → the words before the colon in bold. */
+function ListItem({ text }: { text: string }) {
+  if (text.includes("**"))
+    return (
+      <li>
+        <Rich text={text} />
+      </li>
+    );
+  const at = text.indexOf(": ");
+  if (at <= 0 || at > 48) return <li>{text}</li>;
+  return (
+    <li>
+      <b>{text.slice(0, at)}:</b> {text.slice(at + 2)}
+    </li>
+  );
+}
+
+function BlockView({
+  block,
+  titles,
+}: {
+  block: Block;
+  /** The articles this person can open, by id, for Read next. */
+  titles: ReadonlyMap<string, string>;
+}) {
   switch (block.kind) {
     case "h":
       return <h3 className={styles.subheading}>{block.text}</h3>;
     case "p":
-      return <p className={styles.text}>{block.text}</p>;
+      return (
+        <p className={styles.text}>
+          <Rich text={block.text} />
+        </p>
+      );
     case "steps":
       return (
         <ol className={styles.items}>
           {block.items.map((item) => (
-            <li key={item}>{item}</li>
+            <li key={item}>
+              <Rich text={item} />
+            </li>
           ))}
         </ol>
       );
@@ -51,10 +96,51 @@ function BlockView({ block }: { block: Block }) {
       return (
         <ul className={styles.items}>
           {block.items.map((item) => (
-            <li key={item}>{item}</li>
+            <ListItem key={item} text={item} />
           ))}
         </ul>
       );
+    case "facts":
+      return (
+        <dl className={styles.facts}>
+          {block.rows.map(([label, value]) => (
+            <div key={label} className={styles.fact}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      );
+    case "qa":
+      return (
+        <section className={styles.qa} aria-label={Text.questions}>
+          <h3 className={styles.subheading}>{Text.questions}</h3>
+          {block.items.map((item) => (
+            <div key={item.q} className={styles.question}>
+              <p className={styles.q}>{item.q}</p>
+              {item.a.split("\n\n").map((answer) => (
+                <p key={answer} className={styles.text}>
+                  <Rich text={answer} />
+                </p>
+              ))}
+            </div>
+          ))}
+        </section>
+      );
+    case "related": {
+      const shown = block.ids.filter((id) => titles.has(id));
+      if (shown.length === 0) return null;
+      return (
+        <nav className={styles.related} aria-label={Text.readNext}>
+          <span className={styles.relatedLabel}>{Text.readNext}</span>
+          {shown.map((id) => (
+            <Link key={id} to={docsPath(id)} className={styles.relatedLink}>
+              {titles.get(id)} →
+            </Link>
+          ))}
+        </nav>
+      );
+    }
     default:
       return <DocPicture block={block} />;
   }
@@ -76,6 +162,11 @@ export function DocsView() {
       ? resolvePermissions([viewedRole.id], access.roles)
       : access.permissions;
   const groups = docsFor(permissions);
+  const titles = new Map(
+    groups.flatMap((group) =>
+      group.articles.map((article) => [article.id, article.title] as const),
+    ),
+  );
   const shown = searchDocs(groups, search);
   const all = groups.flatMap((group) =>
     group.articles.map((article) => ({ group, article })),
@@ -169,6 +260,7 @@ export function DocsView() {
             <WhatsNewPage />
           ) : open ? (
             <ArticleView
+              titles={titles}
               group={open.group}
               article={open.article}
               canShow={
@@ -194,6 +286,7 @@ export function DocsView() {
 }
 
 function ArticleView({
+  titles,
   group,
   article,
   canShow,
@@ -201,6 +294,7 @@ function ArticleView({
   next,
   onNext,
 }: {
+  titles: ReadonlyMap<string, string>;
   group: DocGroup;
   article: Article;
   canShow: boolean;
@@ -208,17 +302,58 @@ function ArticleView({
   next: Article | undefined;
   onNext: () => void;
 }) {
+  const location = useLocation();
+  // Opened from the patch notes (or the What's new panel): a way back.
+  const cameFromRelease =
+    (location.state as { fromRelease?: string } | null)?.fromRelease ?? null;
+  const latest = latestRelease(releases);
+  const newIn = latest?.changes.some((change) => change.article === article.id)
+    ? latest.version
+    : null;
   return (
     <>
+      {cameFromRelease ? (
+        <Link to={docsPath(WhatsNewArticle)} className={styles.back}>
+          ← {Text.backToRelease(cameFromRelease)}
+        </Link>
+      ) : null}
       <span className={styles.crumb}>{group.title}</span>
       <h2 className={styles.title}>{article.title}</h2>
       <span className={styles.who}>
+        {newIn ? (
+          <Link to={docsPath(WhatsNewArticle)} className={styles.newIn}>
+            {Text.newIn(newIn)}
+          </Link>
+        ) : null}
         {group.requiresLabel
           ? Text.shownTo(group.requiresLabel)
           : Text.shownToAll}
       </span>
+      {article.tldr?.length ? (
+        <section className={styles.tldr} aria-label={Text.tldr}>
+          <span className={styles.tldrLabel}>{Text.tldr}</span>
+          <ul className={styles.tldrList}>
+            {article.tldr.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+      {article.overview?.length ? (
+        <section className={styles.overview} aria-label={Text.overview}>
+          <h3 className={styles.inDepth}>{Text.overview}</h3>
+          {article.overview.map((paragraph) => (
+            <p key={paragraph} className={styles.text}>
+              <Rich text={paragraph} />
+            </p>
+          ))}
+        </section>
+      ) : null}
+      {article.tldr?.length || article.overview?.length ? (
+        <h3 className={styles.inDepth}>{Text.inDepth}</h3>
+      ) : null}
       {article.body.map((block, index) => (
-        <BlockView key={index} block={block} />
+        <BlockView key={index} block={block} titles={titles} />
       ))}
       <div className={styles.actions}>
         {canShow ? (

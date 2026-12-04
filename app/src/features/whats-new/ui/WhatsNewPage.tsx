@@ -1,6 +1,6 @@
 // File : /TeamSamsara.Workflow/app/src/features/whats-new/ui/WhatsNewPage.tsx
-// Version : 2.0.0
-// Latest commit: feature/1.2-patch-notes-look
+// Version : 2.1.0
+// Latest commit: feature/1.2-feature-pages
 // Author : Gerrah
 // Purpose : Help › What's new: a release's full patch notes. Its header (the
 // version, its date, the intro and how many changes of each kind), a version
@@ -30,7 +30,13 @@ import styles from "./WhatsNew.module.css";
 
 type Filter = "all" | ChangeKind;
 
-function ChangeText({ change }: { change: ReleaseChange }) {
+function ChangeText({
+  change,
+  version,
+}: {
+  change: ReleaseChange;
+  version: string;
+}) {
   return (
     <>
       {change.tagline ? (
@@ -57,7 +63,11 @@ function ChangeText({ change }: { change: ReleaseChange }) {
       ) : null}
       {change.after ? <p className={styles.text}>{change.after}</p> : null}
       {change.article ? (
-        <Link to={docsPath(change.article)} className={styles.howItWorks}>
+        <Link
+          to={docsPath(change.article)}
+          state={{ fromRelease: version }}
+          className={styles.howItWorks}
+        >
           {Text.howItWorks} →
         </Link>
       ) : null}
@@ -223,7 +233,7 @@ export function WhatsNewPage() {
               ) : null}
               <div className={styles.highlightText}>
                 <ChangeTitle change={change} level={3} />
-                <ChangeText change={change} />
+                <ChangeText change={change} version={release.version} />
               </div>
             </article>
           ))}
@@ -245,7 +255,7 @@ export function WhatsNewPage() {
               {of(kind).map((change) => (
                 <li key={change.title} className={styles.change}>
                   <ChangeTitle change={change} level={3} />
-                  <ChangeText change={change} />
+                  <ChangeText change={change} version={release.version} />
                 </li>
               ))}
             </ul>

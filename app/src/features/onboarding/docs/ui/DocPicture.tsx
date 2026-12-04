@@ -1,6 +1,6 @@
 // File : /TeamSamsara.Workflow/app/src/features/onboarding/docs/ui/DocPicture.tsx
-// Version : 1.0.2
-// Latest commit: feature/audit-fixes
+// Version : 1.1.0
+// Latest commit: feature/1.2-feature-pages
 // Author : Gerrah
 // Purpose : The picture blocks of a help article: a picture with its numbered
 // callouts beside it (picking one lights up its spot), steps side by side
@@ -59,7 +59,9 @@ function Figure({ block }: { block: Extract<Block, { kind: "figure" }> }) {
           ))}
         </ol>
       ) : null}
-      <figcaption className={styles.caption}>{block.caption}</figcaption>
+      {block.caption ? (
+        <figcaption className={styles.caption}>{block.caption}</figcaption>
+      ) : null}
     </figure>
   );
 }

@@ -1,6 +1,6 @@
 // File : /TeamSamsara.Workflow/app/src/views/docs/docsViewContent.ts
-// Version : 1.1.0
-// Latest commit: chore/rename-playbook
+// Version : 1.2.0
+// Latest commit: feature/1.2-feature-pages
 // Author : Gerrah
 // Purpose : The words on the Documentation page.
 
@@ -23,4 +23,12 @@ export const DocsViewText = {
   showMe: "Show me in the app",
   next: (title: string) => `Next: ${title}`,
   notFound: "That article doesn't exist, or isn't for your roles.",
+  tldr: "TL;DR",
+  overview: "Overview",
+  inDepth: "In depth",
+  questions: "Common questions",
+  readNext: "Read next",
+  newIn: (version: string) => `New in Playbook ${version.replace(/\.0$/, "")}`,
+  backToRelease: (version: string) =>
+    `Back to the ${version.replace(/\.0$/, "")} patch notes`,
 } as const;
