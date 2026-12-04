@@ -1,6 +1,6 @@
 // File : /TeamSamsara.Workflow/releases/types.ts
-// Version : 1.2.0
-// Latest commit: feature/1.2-help-areas
+// Version : 1.3.0
+// Latest commit: feature/1.2-patch-notes-page
 // Author : Gerrah
 // Purpose : What a release note holds (see README.md): its version and date,
 // a summary for the announcement, its intro and closing for the patch notes
@@ -36,6 +36,20 @@ export interface ReleaseChange {
   moreArticles?: string[];
   /** The name of a picture drawn for it in the app. */
   picture?: string;
+  /**
+   * A screenshot of the app with the test data, from app/public (like
+   * "/releases/1.2/workload.webp"); shown instead of the picture. The patch
+   * notes show the real thing; Help keeps its drawn, labelled pictures.
+   */
+  screenshot?: ReleaseScreenshot;
+}
+
+export interface ReleaseScreenshot {
+  src: string;
+  /** What it shows, for people who can't see it. */
+  alt: string;
+  width: number;
+  height: number;
 }
 
 export interface Release {

@@ -1,6 +1,6 @@
 // File : /TeamSamsara.Workflow/app/src/app/router.tsx
-// Version : 1.22.0
-// Latest commit: feature/1.2-calendars-lists
+// Version : 1.23.0
+// Latest commit: feature/1.2-patch-notes-page
 // Author : Gerrah
 // Purpose : Every route in the app. Layouts and the not-found page load with the
 // app; every other page loads only when it is first opened. Pages not built yet show ComingSoonView, and each
@@ -223,6 +223,10 @@ const docsView = () =>
   import("@/views/docs/DocsView").then((module) => ({
     Component: module.DocsView,
   }));
+const whatsNewView = () =>
+  import("@/views/whats-new/WhatsNewView").then((module) => ({
+    Component: module.WhatsNewView,
+  }));
 const notificationsView = () =>
   import("@/views/notifications/NotificationsView").then((module) => ({
     Component: module.NotificationsView,
@@ -322,6 +326,11 @@ export const router = createBrowserRouter([
               { path: RoutePaths.account, lazy: accountView },
               { path: RoutePaths.notifications, lazy: notificationsView },
               { path: RoutePaths.docs, lazy: docsView },
+              { path: RoutePaths.whatsNew, lazy: whatsNewView },
+              {
+                path: RoutePaths.docsWhatsNew,
+                element: <Navigate to={RoutePaths.whatsNew} replace />,
+              },
               { path: RoutePaths.docsArticle, lazy: docsView },
               {
                 path: RoutePaths.settings,

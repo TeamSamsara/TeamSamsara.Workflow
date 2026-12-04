@@ -1,8 +1,8 @@
 // File : /TeamSamsara.Workflow/app/src/features/whats-new/ui/WhatsNewPage.tsx
-// Version : 2.2.0
-// Latest commit: feature/1.2-help-areas
+// Version : 2.4.0
+// Latest commit: feature/1.2-patch-notes-page
 // Author : Gerrah
-// Purpose : Help › What's new: a release's full patch notes. Its header (the
+// Purpose : What's new: a release's full patch notes, on a page of their own. Its header (the
 // version, its date, the intro and how many changes of each kind), a version
 // picker and a filter, then Highlights (each with its picture), New
 // features, Improvements and Bug fixes, each change with its tagline, text,
@@ -22,8 +22,7 @@ import { useDisplayTime } from "@/core/workspace";
 import { Select } from "@/shared/components/Fields/Select/Select";
 import { SegmentedControl } from "@/shared/components/SegmentedControl/SegmentedControl";
 import { ChangeLinks } from "./ChangeLinks";
-import { ReleasePicture } from "./ReleasePicture";
-import { hasPicture } from "./releasePictures";
+import { ChangeImage } from "./ReleasePicture";
 import { releaseDay, WhatsNewText as Text } from "./whatsNewContent";
 import styles from "./WhatsNew.module.css";
 
@@ -127,18 +126,6 @@ export function WhatsNewPage() {
     },
   ].filter((section) => section.id !== "highlights" || highlights.length > 0);
   const areas = [...new Set(of("fixed").map((change) => change.area ?? ""))];
-  const counts = [
-    {
-      label: Text.counts.highlights(highlights.length),
-      value: highlights.length,
-    },
-    { label: Text.counts.new(of("new").length), value: of("new").length },
-    {
-      label: Text.counts.improved(of("improved").length),
-      value: of("improved").length,
-    },
-    { label: Text.counts.fixed(of("fixed").length), value: of("fixed").length },
-  ].filter((count) => count.value > 0);
 
   return (
     <div className={styles.page}>
@@ -166,14 +153,6 @@ export function WhatsNewPage() {
             {paragraph}
           </p>
         ))}
-        <ul className={styles.counts} aria-label={Text.inThisRelease}>
-          {counts.map((count) => (
-            <li key={count.label} className={styles.count}>
-              <b>{count.value}</b>
-              <span>{count.label}</span>
-            </li>
-          ))}
-        </ul>
       </header>
 
       <div className={styles.toolbar}>
@@ -221,11 +200,10 @@ export function WhatsNewPage() {
           </h2>
           {highlights.map((change) => (
             <article key={change.title} className={styles.highlight}>
-              {hasPicture(change.picture) ? (
-                <div className={styles.highlightPicture} aria-hidden="true">
-                  <ReleasePicture name={change.picture} />
-                </div>
-              ) : null}
+              <ChangeImage
+                change={change}
+                className={styles.highlightPicture}
+              />
               <div className={styles.highlightText}>
                 <ChangeTitle change={change} level={3} />
                 <ChangeText change={change} version={release.version} />

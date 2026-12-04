@@ -1,6 +1,6 @@
 // File : /TeamSamsara.Workflow/app/src/features/whats-new/ui/whatsNewContent.ts
-// Version : 1.1.0
-// Latest commit: feature/1.2-patch-notes-look
+// Version : 1.2.0
+// Latest commit: feature/1.2-patch-notes-page
 // Author : Gerrah
 // Purpose : The words around the release notes: the panel, the page and the
 // change kinds. The notes themselves are in /releases.
@@ -33,7 +33,6 @@ export const WhatsNewText = {
   close: "Close",
   patchNotes: "patch notes",
   releasedOn: (date: string, version: string) => `${date} · Version ${version}`,
-  inThisRelease: "In this release",
   versionLabel: "Version",
   onThisPage: "On this page",
   sections: {
@@ -41,12 +40,6 @@ export const WhatsNewText = {
     new: "New features",
     improved: "Improvements",
     fixed: "Bug fixes",
-  },
-  counts: {
-    highlights: (count: number) => plural(count, "Highlight", "Highlights"),
-    new: (count: number) => plural(count, "New feature", "New features"),
-    improved: (count: number) => plural(count, "Improvement", "Improvements"),
-    fixed: (count: number) => plural(count, "Bug fix", "Bug fixes"),
   },
   position: (at: number, of: number) => `${at} of ${of}`,
   show: (at: number, of: number) => `Show ${at} of ${of}`,

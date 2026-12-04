@@ -1,6 +1,6 @@
 // File : /TeamSamsara.Workflow/functions/src/index.ts
-// Version : 1.13.1
-// Latest commit: feature/1.2-callables-public
+// Version : 1.14.0
+// Latest commit: feature/1.2-patch-notes-page
 // Author : Gerrah
 // Purpose : Playbook's server functions. They watch tasks and events and
 // write notifications for the people a change concerns (never the person who
@@ -1060,7 +1060,7 @@ export async function announceLatestRelease(): Promise<string | null> {
       taskId: null,
       eventId: null,
       groupId: null,
-      path: "/docs/whats-new",
+      path: "/whats-new",
     },
     members,
     new Map(),
