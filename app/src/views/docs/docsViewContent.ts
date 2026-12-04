@@ -24,6 +24,7 @@ export const DocsViewText = {
   next: (title: string) => `Next: ${title}`,
   notFound: "That article doesn't exist, or isn't for your roles.",
   tldr: "TL;DR",
+  overview: "Overview",
   inDepth: "In depth",
   questions: "Common questions",
   readNext: "Read next",

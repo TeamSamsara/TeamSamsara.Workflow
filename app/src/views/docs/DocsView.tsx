@@ -36,10 +36,28 @@ import { docsPath, WhatsNewArticle } from "@/shared/constants/routePaths";
 import { DocsViewText as Text } from "./docsViewContent";
 import styles from "./DocsView.module.css";
 
+/** Words between ** and ** in bold, the rest as written. */
+function Rich({ text }: { text: string }) {
+  const parts = text.split(/\*\*(.+?)\*\*/g);
+  return (
+    <>
+      {parts.map((part, index) =>
+        index % 2 === 1 ? <b key={index}>{part}</b> : part,
+      )}
+    </>
+  );
+}
+
 /** "Available: room for two more" → the words before the colon in bold. */
 function ListItem({ text }: { text: string }) {
+  if (text.includes("**"))
+    return (
+      <li>
+        <Rich text={text} />
+      </li>
+    );
   const at = text.indexOf(": ");
-  if (at <= 0 || at > 32) return <li>{text}</li>;
+  if (at <= 0 || at > 48) return <li>{text}</li>;
   return (
     <li>
       <b>{text.slice(0, at)}:</b> {text.slice(at + 2)}
@@ -59,12 +77,18 @@ function BlockView({
     case "h":
       return <h3 className={styles.subheading}>{block.text}</h3>;
     case "p":
-      return <p className={styles.text}>{block.text}</p>;
+      return (
+        <p className={styles.text}>
+          <Rich text={block.text} />
+        </p>
+      );
     case "steps":
       return (
         <ol className={styles.items}>
           {block.items.map((item) => (
-            <li key={item}>{item}</li>
+            <li key={item}>
+              <Rich text={item} />
+            </li>
           ))}
         </ol>
       );
@@ -94,7 +118,11 @@ function BlockView({
           {block.items.map((item) => (
             <div key={item.q} className={styles.question}>
               <p className={styles.q}>{item.q}</p>
-              <p className={styles.text}>{item.a}</p>
+              {item.a.split("\n\n").map((answer) => (
+                <p key={answer} className={styles.text}>
+                  <Rich text={answer} />
+                </p>
+              ))}
             </div>
           ))}
         </section>
@@ -311,7 +339,17 @@ function ArticleView({
           </ul>
         </section>
       ) : null}
-      {article.tldr?.length ? (
+      {article.overview?.length ? (
+        <section className={styles.overview} aria-label={Text.overview}>
+          <h3 className={styles.inDepth}>{Text.overview}</h3>
+          {article.overview.map((paragraph) => (
+            <p key={paragraph} className={styles.text}>
+              <Rich text={paragraph} />
+            </p>
+          ))}
+        </section>
+      ) : null}
+      {article.tldr?.length || article.overview?.length ? (
         <h3 className={styles.inDepth}>{Text.inDepth}</h3>
       ) : null}
       {article.body.map((block, index) => (
