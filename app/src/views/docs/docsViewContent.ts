@@ -25,6 +25,8 @@ export const DocsViewText = {
   notFound: "That article doesn't exist, or isn't for your roles.",
   tldr: "TL;DR",
   inDepth: "In depth",
+  questions: "Common questions",
+  readNext: "Read next",
   newIn: (version: string) => `New in Playbook ${version.replace(/\.0$/, "")}`,
   backToRelease: (version: string) =>
     `Back to the ${version.replace(/\.0$/, "")} patch notes`,

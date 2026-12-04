@@ -42,7 +42,13 @@ export type Block =
       /** Instead of Before and After. */
       labels?: readonly [string, string];
     }
-  | { kind: "tip"; text: string };
+  | { kind: "tip"; text: string }
+  /** The feature at a glance: where it is, who it's for, what it changes. */
+  | { kind: "facts"; rows: readonly (readonly [string, string])[] }
+  /** Questions people ask, each with its answer. */
+  | { kind: "qa"; items: readonly { q: string; a: string }[] }
+  /** Other articles worth reading next, by id. */
+  | { kind: "related"; ids: readonly string[] };
 
 export interface Article {
   id: string;
@@ -87,6 +93,12 @@ const compare = (
   labels?: readonly [string, string],
 ): Block => ({ kind: "compare", before, after, note, labels });
 const tip = (text: string): Block => ({ kind: "tip", text });
+const facts = (...rows: [string, string][]): Block => ({ kind: "facts", rows });
+const qa = (...items: [string, string][]): Block => ({
+  kind: "qa",
+  items: items.map(([q, a]) => ({ q, a })),
+});
+const related = (...ids: string[]): Block => ({ kind: "related", ids });
 
 export const DocGroups: readonly DocGroup[] = [
   {
@@ -350,15 +362,25 @@ export const DocGroups: readonly DocGroup[] = [
           "Claim is off for a task that doesn't fit your week, with the reason beside it.",
         ],
         body: [
+          facts(
+            ["Where", "My tasks, in the Your week card"],
+            ["Who", "Everyone who does tasks"],
+            ["Set by", "Your usual week is set by Owners and Administrators"],
+            [
+              "Changes",
+              "As soon as a task is given to you, moves, or is finished",
+            ],
+          ),
+          h("Why it's there"),
           p(
-            "My tasks shows how your week looks: Available, Limited or At capacity. It counts the tasks you have that week, and bigger tasks count for more.",
+            "Playbook spreads work so nobody gets buried. Everyone has a usual week: about how many tasks they take on. Your week compares what you already have with that number and says, in one word, how much room is left. Tasks handed out by Playbook go to whoever has the most room, so a full week protects you from getting more.",
           ),
           figure(
             "yourWeek",
             "Your week on My tasks, and the waiting list.",
             callout(
               "Your week",
-              "This week in a word, and what's in it. A task is bigger when it has a long checklist, posts to several platforms or needs approval; a bigger task counts twice.",
+              "This week in a word, and what's in it. The weeks after it are listed too, so you can see a busy week coming.",
             ),
             callout(
               "Claim",
@@ -366,12 +388,56 @@ export const DocGroups: readonly DocGroup[] = [
             ),
             callout(
               "The four words",
-              "Available: room even for a bigger task. Limited: room for a quick one. At capacity: no room. Over capacity: given more through an override.",
+              "Available, Limited, At capacity and Over capacity.",
             ),
           ),
-          p(
-            "When you're at capacity, nobody can give you more, and the waiting list won't let you claim more. If your usual week should change, tell your lead.",
+          h("What the four words mean"),
+          list(
+            "Available: room for at least two more, so even a bigger task fits.",
+            "Limited: room for one more quick task, not a bigger one.",
+            "At capacity: no room. New tasks go to someone else, or wait for someone in the group.",
+            "Over capacity: more than your usual week. Only an Owner or Administrator can do that, and they have to say why.",
           ),
+          h("How a week is counted"),
+          list(
+            "Each open task due that week counts as one. A bigger task counts as two.",
+            "A task is bigger when it needs approval, has a checklist of 3 or more items, or posts to 2 or more platforms.",
+            "A task with no due time counts in every week, because it could land in any of them.",
+            "Finished tasks don't count. Neither do tasks given to your whole group until someone takes them.",
+            "Weeks start on Monday or Sunday, as your workspace is set.",
+          ),
+          tip(
+            "Example: your usual week is 3. You have one quick task and one task that needs approval due this week: that's 1 + 2 = 3, so you're At capacity.",
+          ),
+          h("Claiming a waiting task"),
+          steps(
+            "Open My tasks. Tasks nobody had room for are listed under Waiting for someone in your group.",
+            "Claim is on when the task fits your week: the week it's due in, not this week.",
+            "When it doesn't fit, Claim is off and says why: Too big for your week, or No room in your week.",
+          ),
+          h("When someone gives you a task"),
+          p(
+            "Leads and people who reassign tasks can't pick you for a week you have no room in. An Owner or Administrator can still give it to you past your capacity. They have to write why, you get a notification with their reason, your leads are told, and Activity keeps a record. Your week then reads Over capacity.",
+          ),
+          qa(
+            [
+              "Why does it say At capacity when I only have two tasks?",
+              "One of them is probably a bigger task, which counts as two. A task with no due time also counts in every week.",
+            ],
+            [
+              "Can I change my usual week?",
+              "No, only Owners and Administrators can. If it doesn't match what you can really take on, tell your lead.",
+            ],
+            [
+              "Does anyone see my number?",
+              "Other people see your week as a word, never the number. Owners and Administrators set and see the number.",
+            ],
+            [
+              "I finished a task. When does my week update?",
+              "Straight away. The task stops counting the moment it's done.",
+            ],
+          ),
+          related("workload", "my-tasks", "waiting-on-others"),
         ],
       },
       {
@@ -385,28 +451,84 @@ export const DocGroups: readonly DocGroup[] = [
           "If it really can't wait, whoever has it, or a lead of its group, can start it anyway and say why.",
         ],
         body: [
+          facts(
+            [
+              "Where",
+              "My tasks, under Waiting on others, and on the task's page",
+            ],
+            ["Who", "Everyone who does tasks"],
+            [
+              "Comes from",
+              "The order rules of the workflow step the task was made from",
+            ],
+            ["You're told", "With a notification the moment it can start"],
+          ),
+          h("Why tasks wait"),
           p(
-            "Some tasks can only start once another task has done something first: been done, approved, sent for review, or given its live link. Until then the task is locked.",
+            "Some work only makes sense once something else is ready: you can't post an announcement before its banner is approved. A workflow can say so with order rules, and the tasks made from it then wait for each other. A waiting task is locked: you can see it and read it, but you can't work on it until what it waits for is done.",
           ),
           figure(
             "waitingTask",
             "A task waiting for another one to be approved.",
             callout(
-              "Waiting on others",
-              "Locked tasks are listed apart on My tasks, with what each is waiting for. You get a notification when one can start.",
+              "On My tasks",
+              "Locked tasks are listed apart, with a lock and what each is waiting for.",
             ),
             callout(
               "Start anyway",
-              "If it really can't wait, whoever has it, or a lead of its group, can start it anyway. You say why, and everyone who opens the task sees the reason.",
+              "If it really can't wait, whoever has it, or a lead of its group, can start it anyway and say why.",
             ),
             callout(
               "Before and after",
-              "The task page shows the tasks it comes after and the ones that come after it. Solid means something has to happen first; dashed means it's only the order.",
+              "The task page shows the tasks it comes after and the ones that come after it.",
             ),
           ),
-          tip(
-            "Some tasks unlock on their own at their due time when what they wait on is late. Their workflow says so.",
+          h("What a task can wait for"),
+          list(
+            "To be done: the task before it is finished.",
+            "To be approved: it's finished and approved.",
+            "To be sent for review: someone has sent it for review.",
+            "Its live link: the link to what was published has been added.",
           ),
+          p(
+            "Some links are only the order: they keep tasks in sequence on the page without locking anything. On the task page, a solid line means something has to happen first and a dashed one means it's only the order.",
+          ),
+          h("When it waits on several tasks"),
+          p(
+            "A task can wait for all of the tasks before it, or for any one of them. The workflow decides; the task page says which.",
+          ),
+          h("When what it waits on is late"),
+          p(
+            "By default a task keeps waiting, however late the task before it is. A workflow can instead let it unlock at its own due time, so a late task doesn't hold everything up. The task page says Unlocked when that happens.",
+          ),
+          h("Starting a task anyway"),
+          steps(
+            "Open the locked task.",
+            "In its Order card, pick Start anyway.",
+            "Write why it can't wait, then confirm.",
+          ),
+          p(
+            "Everyone who opens the task sees who started it and why. The tasks it waits on stay as they are, and nothing else is unlocked. Only whoever the task is given to, or a lead of its group, can do this, and only once.",
+          ),
+          qa(
+            [
+              "Why can't I change the status of my task?",
+              "It's locked: look for the lock under its title. It unlocks by itself when what it waits for is done, or you can start it anyway.",
+            ],
+            [
+              "Will I know when it unlocks?",
+              "Yes. You get a notification as soon as it can start, and it moves out of Waiting on others.",
+            ],
+            [
+              "Who decides what a task waits for?",
+              "Whoever edits the workflow it came from, in the step's Order part.",
+            ],
+            [
+              "Does starting anyway skip the approval of the task before?",
+              "No. That task still needs its approval; only yours stops waiting.",
+            ],
+          ),
+          related("step-order", "my-tasks", "flow-view"),
         ],
       },
       {
@@ -811,8 +933,18 @@ export const DocGroups: readonly DocGroup[] = [
           "Checks beside the step catch loops and steps due out of order, some with a fix in one click.",
         ],
         body: [
+          facts(
+            ["Where", "Workflows › a workflow › a step › 4 · Order"],
+            ["Who", "People who edit workflows"],
+            [
+              "Affects",
+              "Every task made from the step, on every upcoming event",
+            ],
+            ["Also", "Priority, in 5 · Priority and approval"],
+          ),
+          h("Why order rules"),
           p(
-            "Steps are listed in due order. A step's order rules say how it fits with the others. Each rule reads left to right: how it relates, which step, and what has to happen.",
+            "A workflow lists steps by when they're due, but due times alone don't stop someone starting too early. Order rules say what has to happen before a step's task can start. Playbook then locks those tasks until it has, unlocks them on its own and tells the person.",
           ),
           figure(
             "orderRules",
@@ -834,6 +966,22 @@ export const DocGroups: readonly DocGroup[] = [
               "Wait for all of them or any one. And when what it waits on is late: keep waiting, or unlock at its own due time.",
             ),
           ),
+          h("Adding a rule"),
+          steps(
+            "Open the workflow and pick the step that has to wait.",
+            "In 4 · Order, choose Add a rule.",
+            "Pick how it relates (usually Comes after), which step, and what has to happen first.",
+            "If it waits on several steps, choose Wait for all of them or Wait for any one.",
+            "Choose what happens when the step before is late: Keep waiting, or Unlock at its own due time.",
+            "Check Reads as and the checks beside the step, then save the workflow.",
+          ),
+          tip(
+            "Example: Announcement post comes after Launch banner, and Launch banner has to be approved first. The post's task stays locked until the banner is approved, then its owner gets a notification.",
+          ),
+          h("Due from"),
+          p(
+            "Due from makes a step's due time count from when another step is done, instead of from the event. Use it for work that should follow closely, like a recap due two days after the photos are delivered.",
+          ),
           h("Checking the order"),
           figure(
             "stepChecks",
@@ -847,8 +995,34 @@ export const DocGroups: readonly DocGroup[] = [
               "Loops, a step due at the same time or before one it comes after, and conditions the other step can't meet. Some have a fix in one click.",
             ),
           ),
+          list(
+            "A loop: two steps that each wait for the other would never start, so it can't be saved.",
+            "Out of order: a step due at the same moment as, or before, a step it comes after. Make it due later.",
+            "A condition that can't happen: waiting for approval from a step that doesn't need approval, or for a live link from a step that doesn't ask for one.",
+          ),
+          h("Priority"),
           p(
-            "Priority (high, normal or low) sorts My tasks: among tasks due at the same time, high priority comes first.",
+            "In 5 · Priority and approval, a step is high, normal or low priority. Its tasks carry it: on My tasks, among tasks due at the same time, high priority comes first and has a flag.",
+          ),
+          qa(
+            [
+              "Do rules change tasks that already exist?",
+              "Yes, for upcoming events: saving the workflow passes the new order to their open tasks. Due times are the exception: after saving, you choose which tasks to move.",
+            ],
+            [
+              "What's the difference between Comes after and Only the order?",
+              "Comes after with a condition locks the task. Nothing, only the order keeps the sequence on the page without locking anything.",
+            ],
+            [
+              "Can someone start a locked task early?",
+              "Whoever has it, or a lead of its group, can start it anyway with a reason everyone sees.",
+            ],
+          ),
+          related(
+            "flow-view",
+            "preview-on-a-date",
+            "waiting-on-others",
+            "workflow-changes",
           ),
         ],
       },
@@ -863,8 +1037,27 @@ export const DocGroups: readonly DocGroup[] = [
           "In a workflow, drag from one step onto another to link them, and click a link to change it.",
         ],
         body: [
+          facts(
+            [
+              "Where",
+              "A workflow's editor, and an event's page: the List | Flow switch",
+            ],
+            [
+              "Who",
+              "People who edit workflows; everyone who can open the event",
+            ],
+            [
+              "Shows",
+              "Steps or tasks in time order, linked by what waits for what",
+            ],
+            [
+              "Changes",
+              "In a workflow, linking and editing order right on the flow",
+            ],
+          ),
+          h("Why a flow"),
           p(
-            "Switch a workflow from List to Flow to see its steps in columns by when they're due, linked by their order rules.",
+            "A list shows what's due when. A flow also shows how steps depend on each other: what has to happen first, what only comes in order, and what happens after the event starts. It's the quickest way to spot a step due too early or a chain that's too tight.",
           ),
           figure(
             "flowView",
@@ -886,9 +1079,19 @@ export const DocGroups: readonly DocGroup[] = [
               "Change when it's due, its order rules and its priority beside the flow, or open the whole step.",
             ),
           ),
+          h("Reading the flow"),
+          list(
+            "Each column is a due time; steps due at the same moment share a column.",
+            "The Event starts line splits the work before the event from the work after it.",
+            "A flag marks a high priority step.",
+            "Steps with a problem are outlined in red, and the Checks card lists each problem; pick one to jump to its step.",
+          ),
+          h("Linking steps"),
           steps(
-            "Drag from the dot on a step's edge onto another step: the second now comes after the first, once it's done.",
-            "Click a link to make it Has to be done first or Only the order, or to remove it.",
+            "Switch the workflow to Flow.",
+            "Drag from the dot on a step's edge onto the step that should come after it. The new link means Has to be done first.",
+            "Click a link to make it Only the order, or to remove it.",
+            "Save the workflow.",
           ),
           tip(
             "Linking is refused when the two steps are already linked, or when it would make a loop.",
@@ -897,6 +1100,17 @@ export const DocGroups: readonly DocGroup[] = [
           p(
             "An event's page has the same switch above its tasks. The flow shows them by date and time, with who has each one, or that it's waiting for someone in its group, and Waiting while it waits on others. Pick a task to open it.",
           ),
+          qa(
+            [
+              "Can I change due times on the flow?",
+              "Yes: pick a step and change When it's due beside the flow. The step moves to its new column.",
+            ],
+            [
+              "Why is a link red?",
+              "The step comes after another one due at the same time or later. Make it due later, or remove the link.",
+            ],
+          ),
+          related("step-order", "preview-on-a-date", "waiting-on-others"),
         ],
       },
       {
@@ -909,8 +1123,15 @@ export const DocGroups: readonly DocGroup[] = [
           "Late tasks and groups going over capacity are flagged. Nothing is created.",
         ],
         body: [
+          facts(
+            ["Where", "A workflow's editor › Preview on a date"],
+            ["Who", "People who edit workflows"],
+            ["Uses", "The workflow as it is in the editor, saved or not"],
+            ["Creates", "Nothing"],
+          ),
+          h("Why preview"),
           p(
-            "Preview on a date shows the tasks the workflow, as it is in the editor, would make for an event starting when you say. Nothing is created, and it works before you save.",
+            "A workflow's due times are relative: 2 days before, the day after at 1 PM. Preview on a date turns them into real dates for an event you pick, with who would get each task and how busy they already are. It's the safest way to check a workflow before planning an event with it.",
           ),
           figure(
             "previewOnDate",
@@ -925,6 +1146,30 @@ export const DocGroups: readonly DocGroup[] = [
               "Each task shows who gets it and how full that person's or group's week already is. Groups the event would push over their usual week get a warning.",
             ),
           ),
+          h("Previewing a workflow"),
+          steps(
+            "Open the workflow and pick Preview on a date, beside List | Flow.",
+            "Pick the day and time the event would start.",
+            "Read the tasks as a flow: their dates, who gets them and the pill for how full that week already is.",
+            "Fix anything flagged in the editor, then preview again. Nothing is saved until you save the workflow.",
+          ),
+          h("What it flags"),
+          list(
+            "Tasks that would already be late for that date.",
+            "Groups the event would push over their usual week, the same warning New event shows.",
+            "Tasks that would start locked, shown dashed because they wait on another task.",
+          ),
+          qa(
+            [
+              "Does it plan an event?",
+              "No. It only shows what planning one would do. Close it and nothing has changed.",
+            ],
+            [
+              "Who gets a task in the preview?",
+              "The person the step names, or someone in its group. Who exactly depends on the group's hand-out when the event is really planned.",
+            ],
+          ),
+          related("flow-view", "workload", "new-event"),
         ],
       },
       {
@@ -965,6 +1210,13 @@ export const DocGroups: readonly DocGroup[] = [
           "The people whose tasks change are told once.",
         ],
         body: [
+          facts(
+            ["Where", "Saving a workflow"],
+            ["Who", "People who edit workflows"],
+            ["Updates", "Open tasks of upcoming events that use the workflow"],
+            ["Never", "Moves a due time without asking you"],
+          ),
+          h("What saving does"),
           p(
             "Save a workflow and every upcoming event that uses it updates its open tasks in a moment: who they're given to, titles, notes, checklists, post text and their order. A step you add becomes a task on each of those events.",
           ),
@@ -977,6 +1229,9 @@ export const DocGroups: readonly DocGroup[] = [
             ],
           ),
           h("Due times never move by themselves"),
+          p(
+            "Moving people's deadlines without warning breaks their plans, so saving never does it. After you save, the upcoming tasks whose due time now differs from their step are listed, with when each is due and when the step says.",
+          ),
           figure(
             "afterSaving",
             "After saving: the tasks that differ from their step.",
@@ -989,6 +1244,11 @@ export const DocGroups: readonly DocGroup[] = [
               "Move them all, or leave them",
               "The people whose tasks move are told. A task finished or moved since is left as it is.",
             ),
+          ),
+          steps(
+            "Change a step's due time and save the workflow.",
+            "Wait a moment for the list: it shows the tasks on upcoming events that now differ.",
+            "Pick Move on the ones that should follow, Move all to move every one, or Leave them.",
           ),
           h("What stays as it is"),
           compare(
@@ -1010,6 +1270,21 @@ export const DocGroups: readonly DocGroup[] = [
             ),
           ),
           p("Steps with no task on the event can be added from the same list."),
+          qa(
+            [
+              "I closed the list by mistake. Can I get it back?",
+              "Not the list itself. Open an event's ⋯ menu › Update tasks from workflows to move its tasks.",
+            ],
+            [
+              "A task in the list says its due time was changed by hand. Should I move it?",
+              "Someone set that time on purpose. Move it only if the step's time should win.",
+            ],
+            [
+              "How many tasks does the list show?",
+              "Up to 100, earliest first. If there are more, it says how many aren't listed.",
+            ],
+          ),
+          related("step-order", "workflow", "notifications"),
         ],
       },
     ],
@@ -1116,12 +1391,19 @@ export const DocGroups: readonly DocGroup[] = [
           "Nothing you do while viewing is done as them.",
         ],
         body: [
+          facts(
+            ["Where", "Settings › Roles › a role › View as"],
+            ["Who", "People who can manage roles, for roles below their own"],
+            ["Lasts", "Until you pick Stop viewing, or close the tab"],
+            ["Safe", "Nothing you do while viewing is done as them"],
+          ),
+          h("Why use it"),
           p(
-            "To check what a role lets people see, open it in Settings › Roles and pick View as. It's there for people who manage roles, for roles below their own.",
+            "Changing a role's permissions changes what everyone with it can see and do. View as lets you check the result before anyone asks why a page vanished: Playbook shows you exactly the menus, pages and buttons someone with only that role gets.",
           ),
           figure(
             "viewingAs",
-            "Viewing as Contributor.",
+            "Viewing as a role, from Settings › Roles.",
             callout(
               "The bar",
               "It stays on every page until you stop, and says which role you're viewing as.",
@@ -1132,9 +1414,35 @@ export const DocGroups: readonly DocGroup[] = [
               "In the role's editor. Save or reset changes to the role first.",
             ),
           ),
-          tip(
-            "It only hides what that role can't see. Nothing you do while viewing is done as them.",
+          h("Checking a role"),
+          steps(
+            "Open Settings › Roles and pick the role.",
+            "Save or reset any changes you made to it.",
+            "Pick View as. The bar appears at the top of every page.",
+            "Go through the pages that role uses: My tasks, the calendar, planning, settings.",
+            "Pick Stop viewing in the bar to get your own view back.",
           ),
+          h("What it does and doesn't do"),
+          list(
+            "It hides what the role can't see and turns off what it can't do, the way it's hidden for them.",
+            "It shows what someone with only that role, plus what everyone gets, would see. People who hold several roles see more.",
+            "Nothing is done in their name: anything you change is still done by you, with your own permissions.",
+            "It changes only your screen in this tab. Nobody else sees a difference.",
+          ),
+          tip(
+            "To see what a role's help looks like, Help has its own View as menu, next to the search.",
+          ),
+          qa(
+            [
+              "Why can't I pick View as on some roles?",
+              "You can only view as roles below your own, the same roles you can manage.",
+            ],
+            [
+              "I opened a page by its link while viewing. Why did it still work?",
+              "View as changes what Playbook shows you. The data itself still answers to your own account, so a direct link can open more than the role would.",
+            ],
+          ),
+          related("roles", "invites"),
         ],
       },
       {
@@ -1147,11 +1455,39 @@ export const DocGroups: readonly DocGroup[] = [
           "Owners and Administrators can give a task past someone's capacity, with a reason Activity keeps.",
         ],
         body: [
-          p(
-            "Everyone has a usual week: about how many tasks they take on in a week. New members start at everyone's usual week, set in Settings › General. Someone's own is set on their member page, and a group's in its settings. Only Owners and Administrators change them, and Activity keeps every change.",
+          facts(
+            [
+              "Where",
+              "Settings › General (everyone), a member's page (one person), a group's page (the group)",
+            ],
+            ["Who", "Owners and Administrators set usual weeks"],
+            [
+              "People see",
+              "Available, Limited, At capacity or Over capacity, never the number",
+            ],
+            [
+              "Used by",
+              "The hand-out, Claim, Reassign and the planning warnings",
+            ],
           ),
+          h("How workload works"),
           p(
-            "People see their week as a word, never the number: Available, Limited, At capacity or Over capacity. Tasks are handed out to whoever has the most room in the week they're due.",
+            "Everyone has a usual week: about how many tasks they take on in a week, from 1 to 40. Playbook counts each person's open tasks per week (a bigger task counts twice) and turns it into a word. Groups can have a usual week too, for all their tasks together. Nothing is blocked by a group's week; it's there to warn planners.",
+          ),
+          h("Setting usual weeks"),
+          steps(
+            "Everyone: Settings › General › Workload. It's where new members start; 3 tasks a week unless you change it.",
+            "One person: open their member page and pick their own usual week, or leave it following the workspace.",
+            "A group: open the group's page and pick its usual week, or None to have no planning warnings for it.",
+          ),
+          tip(
+            "Start low and adjust. A usual week of 3 means three quick tasks, or one bigger task and one quick one.",
+          ),
+          h("Who gets a task"),
+          list(
+            "A step that names someone gives its task to them, when they have room that week.",
+            "A group with Hand out tasks automatically gives each task to the least busy person with room who is free before it's due.",
+            "When nobody has room, the task waits on My tasks for anyone in the group to claim, and goes to the first person who frees up.",
           ),
           h("Giving a task past someone's capacity"),
           figure(
@@ -1175,7 +1511,7 @@ export const DocGroups: readonly DocGroup[] = [
               "When a workflow names someone who has no room that week, the task waits with the group instead, and the leads are told.",
             ),
             callout(
-              "Give to them",
+              "Give to",
               "Works once they have room. The leads get a notification when they do.",
             ),
           ),
@@ -1192,6 +1528,24 @@ export const DocGroups: readonly DocGroup[] = [
               "Each group's page shows its next four weeks, for groups with a usual week.",
             ),
           ),
+          p(
+            "The same warning shows in Preview on a date, in the workflow editor, so you can see it before an event is even planned.",
+          ),
+          qa(
+            [
+              "Someone says they're overloaded but shows Available. Why?",
+              "Their usual week may be too high, or their work isn't in Playbook as tasks. Lower their usual week on their member page.",
+            ],
+            [
+              "Does an override change someone's usual week?",
+              "No. It adds one task past it, with the reason kept in Activity.",
+            ],
+            [
+              "Where do I see who was given work past capacity?",
+              "Settings › Activity, under Workload.",
+            ],
+          ),
+          related("your-week", "groups", "new-event", "plan-several"),
         ],
       },
       {
@@ -1340,5 +1694,11 @@ function blockWords(block: Block): string[] {
       return block.items.map((item) => item.text);
     case "compare":
       return [block.note];
+    case "facts":
+      return block.rows.flatMap((row) => [...row]);
+    case "qa":
+      return block.items.flatMap((item) => [item.q, item.a]);
+    case "related":
+      return [];
   }
 }

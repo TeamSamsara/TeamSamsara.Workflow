@@ -36,7 +36,25 @@ import { docsPath, WhatsNewArticle } from "@/shared/constants/routePaths";
 import { DocsViewText as Text } from "./docsViewContent";
 import styles from "./DocsView.module.css";
 
-function BlockView({ block }: { block: Block }) {
+/** "Available: room for two more" → the words before the colon in bold. */
+function ListItem({ text }: { text: string }) {
+  const at = text.indexOf(": ");
+  if (at <= 0 || at > 32) return <li>{text}</li>;
+  return (
+    <li>
+      <b>{text.slice(0, at)}:</b> {text.slice(at + 2)}
+    </li>
+  );
+}
+
+function BlockView({
+  block,
+  titles,
+}: {
+  block: Block;
+  /** The articles this person can open, by id, for Read next. */
+  titles: ReadonlyMap<string, string>;
+}) {
   switch (block.kind) {
     case "h":
       return <h3 className={styles.subheading}>{block.text}</h3>;
@@ -54,10 +72,47 @@ function BlockView({ block }: { block: Block }) {
       return (
         <ul className={styles.items}>
           {block.items.map((item) => (
-            <li key={item}>{item}</li>
+            <ListItem key={item} text={item} />
           ))}
         </ul>
       );
+    case "facts":
+      return (
+        <dl className={styles.facts}>
+          {block.rows.map(([label, value]) => (
+            <div key={label} className={styles.fact}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      );
+    case "qa":
+      return (
+        <section className={styles.qa} aria-label={Text.questions}>
+          <h3 className={styles.subheading}>{Text.questions}</h3>
+          {block.items.map((item) => (
+            <div key={item.q} className={styles.question}>
+              <p className={styles.q}>{item.q}</p>
+              <p className={styles.text}>{item.a}</p>
+            </div>
+          ))}
+        </section>
+      );
+    case "related": {
+      const shown = block.ids.filter((id) => titles.has(id));
+      if (shown.length === 0) return null;
+      return (
+        <nav className={styles.related} aria-label={Text.readNext}>
+          <span className={styles.relatedLabel}>{Text.readNext}</span>
+          {shown.map((id) => (
+            <Link key={id} to={docsPath(id)} className={styles.relatedLink}>
+              {titles.get(id)} →
+            </Link>
+          ))}
+        </nav>
+      );
+    }
     default:
       return <DocPicture block={block} />;
   }
@@ -79,6 +134,11 @@ export function DocsView() {
       ? resolvePermissions([viewedRole.id], access.roles)
       : access.permissions;
   const groups = docsFor(permissions);
+  const titles = new Map(
+    groups.flatMap((group) =>
+      group.articles.map((article) => [article.id, article.title] as const),
+    ),
+  );
   const shown = searchDocs(groups, search);
   const all = groups.flatMap((group) =>
     group.articles.map((article) => ({ group, article })),
@@ -172,6 +232,7 @@ export function DocsView() {
             <WhatsNewPage />
           ) : open ? (
             <ArticleView
+              titles={titles}
               group={open.group}
               article={open.article}
               canShow={
@@ -197,6 +258,7 @@ export function DocsView() {
 }
 
 function ArticleView({
+  titles,
   group,
   article,
   canShow,
@@ -204,6 +266,7 @@ function ArticleView({
   next,
   onNext,
 }: {
+  titles: ReadonlyMap<string, string>;
   group: DocGroup;
   article: Article;
   canShow: boolean;
@@ -252,7 +315,7 @@ function ArticleView({
         <h3 className={styles.inDepth}>{Text.inDepth}</h3>
       ) : null}
       {article.body.map((block, index) => (
-        <BlockView key={index} block={block} />
+        <BlockView key={index} block={block} titles={titles} />
       ))}
       <div className={styles.actions}>
         {canShow ? (
