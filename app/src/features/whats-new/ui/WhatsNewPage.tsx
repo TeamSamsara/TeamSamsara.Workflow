@@ -1,6 +1,6 @@
 // File : /TeamSamsara.Workflow/app/src/features/whats-new/ui/WhatsNewPage.tsx
-// Version : 2.1.0
-// Latest commit: feature/1.2-feature-pages
+// Version : 2.2.0
+// Latest commit: feature/1.2-help-areas
 // Author : Gerrah
 // Purpose : Help › What's new: a release's full patch notes. Its header (the
 // version, its date, the intro and how many changes of each kind), a version
@@ -17,12 +17,11 @@ import {
   type ReleaseChange,
 } from "@releases/index";
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import { usePermissions } from "@/core/access";
 import { useDisplayTime } from "@/core/workspace";
 import { Select } from "@/shared/components/Fields/Select/Select";
 import { SegmentedControl } from "@/shared/components/SegmentedControl/SegmentedControl";
-import { docsPath } from "@/shared/constants/routePaths";
+import { ChangeLinks } from "./ChangeLinks";
 import { ReleasePicture } from "./ReleasePicture";
 import { hasPicture } from "./releasePictures";
 import { releaseDay, WhatsNewText as Text } from "./whatsNewContent";
@@ -62,15 +61,11 @@ function ChangeText({
         </ul>
       ) : null}
       {change.after ? <p className={styles.text}>{change.after}</p> : null}
-      {change.article ? (
-        <Link
-          to={docsPath(change.article)}
-          state={{ fromRelease: version }}
-          className={styles.howItWorks}
-        >
-          {Text.howItWorks} →
-        </Link>
-      ) : null}
+      <ChangeLinks
+        change={change}
+        version={version}
+        className={styles.howItWorks}
+      />
     </>
   );
 }

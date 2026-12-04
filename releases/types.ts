@@ -1,6 +1,6 @@
 // File : /TeamSamsara.Workflow/releases/types.ts
-// Version : 1.1.0
-// Latest commit: feature/1.2-patch-notes-look
+// Version : 1.2.0
+// Latest commit: feature/1.2-help-areas
 // Author : Gerrah
 // Purpose : What a release note holds (see README.md): its version and date,
 // a summary for the announcement, its intro and closing for the patch notes
@@ -28,6 +28,12 @@ export interface ReleaseChange {
   audience?: "everyone" | "admins";
   /** The help article that explains it. */
   article?: string;
+  /**
+   * Other help articles about it, when it touches more than one job (doing
+   * the tasks, and setting them up). The patch note says what changed; each
+   * article says how one part of it works.
+   */
+  moreArticles?: string[];
   /** The name of a picture drawn for it in the app. */
   picture?: string;
 }

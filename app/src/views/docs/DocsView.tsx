@@ -1,22 +1,18 @@
 // File : /TeamSamsara.Workflow/app/src/views/docs/DocsView.tsx
-// Version : 1.4.0
+// Version : 1.5.0
 // Latest commit: feature/1.2-help-areas
 // Author : Gerrah
 // Purpose : Documentation: the articles for what your roles let you do, in
 // groups, with a search; one article open beside the list, with "Show me in
 // the app" to play its walkthrough chapter. An article opens with its TL;DR,
 // then the in-depth look; one about something new in the latest release says
-// so, and opened from the patch notes, it links back to them. People who
-// manage the workspace can view it as any role sees it.
+// so, and opened from the patch notes, it links back to them. Viewing as a
+// role (Settings › Roles) shows the articles that role sees.
 
-import { latestRelease, releases } from "@releases/index";
+import { articlesOf, latestRelease, releases } from "@releases/index";
 import { useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
-import {
-  ManagePermissions,
-  resolvePermissions,
-  usePermissions,
-} from "@/core/access";
+import { usePermissions } from "@/core/access";
 import {
   articleFor,
   DocPicture,
@@ -28,9 +24,7 @@ import {
   type DocGroup,
 } from "@/features/onboarding";
 import { WhatsNewPage, WhatsNewText } from "@/features/whats-new";
-import { Banner } from "@/shared/components/Banner/Banner";
 import { Button } from "@/shared/components/Button/Button";
-import { Select } from "@/shared/components/Fields/Select/Select";
 import { TextField } from "@/shared/components/Fields/TextField/TextField";
 import { PageHeader } from "@/shared/components/PageHeader/PageHeader";
 import { docsPath, WhatsNewArticle } from "@/shared/constants/routePaths";
@@ -153,16 +147,8 @@ export function DocsView() {
   const navigate = useNavigate();
   const { articleId } = useParams();
   const [search, setSearch] = useState("");
-  const [viewAs, setViewAs] = useState("");
-
-  const canViewAs = access.canAny(ManagePermissions);
-  const roles = access.roles?.roles ?? [];
-  const viewedRole = roles.find((role) => role.id === viewAs);
-  const permissions =
-    viewedRole && access.roles
-      ? resolvePermissions([viewedRole.id], access.roles)
-      : access.permissions;
-  const groups = docsFor(permissions);
+  // Viewing as a role (Settings › Roles) narrows these to that role's.
+  const groups = docsFor(access.permissions);
   const titles = new Map(
     groups.flatMap((group) =>
       group.articles.map((article) => [article.id, article.title] as const),
@@ -206,22 +192,7 @@ export function DocsView() {
           onChange={(event) => setSearch(event.target.value)}
           className={styles.search}
         />
-        {canViewAs ? (
-          <Select
-            label={Text.viewAs}
-            options={[
-              { value: "", label: Text.me },
-              ...roles.map((role) => ({ value: role.id, label: role.name })),
-            ]}
-            value={viewAs}
-            onChange={(event) => setViewAs(event.target.value)}
-            className={styles.viewAs}
-          />
-        ) : null}
       </div>
-      {viewedRole ? (
-        <Banner tone="info">{Text.viewAsNote(viewedRole.name)}</Banner>
-      ) : null}
 
       <div className={styles.columns}>
         <nav aria-label={Text.articles} className={styles.list}>
@@ -271,7 +242,7 @@ export function DocsView() {
               group={open.group}
               article={open.article}
               canShow={
-                !viewedRole &&
+                !access.viewingAs &&
                 Boolean(chapter) &&
                 myChapters.has(chapter ?? "yours")
               }
@@ -312,7 +283,9 @@ function ArticleView({
   const cameFromRelease =
     (location.state as { fromRelease?: string } | null)?.fromRelease ?? null;
   const latest = latestRelease(releases);
-  const newIn = latest?.changes.some((change) => change.article === article.id)
+  const newIn = latest?.changes.some((change) =>
+    articlesOf(change).includes(article.id),
+  )
     ? latest.version
     : null;
   return (

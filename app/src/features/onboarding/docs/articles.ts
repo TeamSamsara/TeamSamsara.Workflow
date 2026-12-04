@@ -1755,7 +1755,7 @@ export const DocGroups: readonly DocGroup[] = [
             "**Personal preview:** Only your interface in the current tab is affected. Other members continue using Playbook normally.",
           ),
           tip(
-            "You can also preview how a role experiences Help. Open Help and use its separate View as menu, next to the search.",
+            "Help follows the preview too: while you're viewing as a role, Help lists only the articles that role sees.",
           ),
           qa(
             [
@@ -1884,6 +1884,14 @@ export function docsFor(permissions: ReadonlySet<PermissionKey>): DocGroup[] {
       ),
     }))
     .filter((group) => group.articles.length > 0);
+}
+
+/** An article's title by its id, for links from elsewhere. */
+export function articleTitle(id: string): string | undefined {
+  for (const group of DocGroups)
+    for (const article of group.articles)
+      if (article.id === id) return article.title;
+  return undefined;
 }
 
 /** Who an article is for: its own label, or its group's. */

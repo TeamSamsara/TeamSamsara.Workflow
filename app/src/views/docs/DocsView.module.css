@@ -22,10 +22,6 @@
   max-width: 560px;
 }
 
-.viewAs {
-  flex: 0 1 220px;
-}
-
 .columns {
   display: flex;
   flex-wrap: wrap;

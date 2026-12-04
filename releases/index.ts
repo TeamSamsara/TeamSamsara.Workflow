@@ -1,16 +1,19 @@
 // File : /TeamSamsara.Workflow/releases/index.ts
-// Version : 1.2.0
-// Latest commit: feature/1.2-patch-notes-look
+// Version : 1.3.0
+// Latest commit: feature/1.2-help-areas
 // Author : Gerrah
 // Purpose : Every release of Playbook, newest first, as people read about it
 // in What's new. The notes are written together before each release (see
-// README.md). 1.2.0 is the approved patch notes, as written.
+// README.md). 1.2.0 is the approved patch notes, with one highlight per
+// feature: dependencies and sequencing are one change, and capacity is told
+// once, each linking to the help articles for doing and setting it up.
 
 import type { Release } from "./types.js";
 
 export type { ChangeKind, Release, ReleaseChange } from "./types.js";
 export { ChangeKinds } from "./types.js";
 export {
+  articlesOf,
   compareVersions,
   highlightsOf,
   latestRelease,
@@ -52,6 +55,7 @@ export const releases: readonly Release[] = [
         after:
           "Administrators can still assign work beyond someone's capacity, but Playbook will ask for a reason and record it in the Activity feed.",
         article: "your-week",
+        moreArticles: ["workload", "planning-capacity"],
         picture: "yourWeek",
       },
       {
@@ -59,28 +63,17 @@ export const releases: readonly Release[] = [
         highlight: true,
         title: "Task Dependencies",
         tagline: "Some tasks need to wait their turn.",
-        body: "Not every task can start immediately. With task dependencies, you can now define which tasks need to be completed before others become available. Tasks waiting on another task will appear under Waiting on others in My Tasks. Once the required task is completed or approved, the dependent task automatically unlocks and the assigned person receives a notification.",
-        after:
-          "Need to get something done anyway? You can override the dependency and provide a reason.",
-        article: "waiting-on-others",
-        picture: "waitingTask",
-      },
-      {
-        kind: "new",
-        highlight: true,
-        title: "Workflow Sequencing",
-        tagline:
-          "Build workflows that follow the way your team actually works.",
-        body: "Workflows can now define relationships between individual steps. You can configure whether a step:",
+        body: "Not every task can start immediately. Workflows can now define relationships between individual steps, so a step:",
         items: [
           "Must wait until the previous step is completed.",
           "Must wait until the previous step is approved.",
           "Only needs to follow the previous step without waiting.",
         ],
         after:
-          "You can also configure what happens when a previous step becomes overdue.",
-        article: "step-order",
-        picture: "orderRules",
+          "Tasks waiting on another task appear under Waiting on others in My Tasks. Once the required task is completed or approved, the waiting task automatically unlocks and the assigned person receives a notification. You can also configure what happens when a previous step becomes overdue, and if something needs to get done anyway, the task can be started early with a reason.",
+        article: "waiting-on-others",
+        moreArticles: ["step-order"],
+        picture: "waitingTask",
       },
       {
         kind: "new",
@@ -103,22 +96,6 @@ export const releases: readonly Release[] = [
       },
       {
         kind: "new",
-        audience: "admins",
-        title: "Weekly Capacity",
-        tagline: "A better way to distribute work across your organization.",
-        body: "Owners and Administrators can now define a usual working capacity for the entire workspace, individual groups, and individual members. When distributing tasks, Playbook uses these capacity settings to prioritize members with the most room available that week.",
-        article: "workload",
-      },
-      {
-        kind: "new",
-        audience: "admins",
-        title: "Capacity Overrides",
-        tagline: "Sometimes, the work can't wait.",
-        body: "Administrators can still assign tasks to members who have already reached their weekly capacity. When doing so, Playbook requires a reason. The override is recorded in the Activity feed, and the assigned member receives a notification.",
-        article: "workload",
-      },
-      {
-        kind: "new",
         title: "Intended Assignees",
         tagline: "The right task, waiting for the right person.",
         body: "When a workflow assigns a task to someone who has no remaining capacity, the task can wait in their group instead. The task remains marked as intended for that person, allowing group leads to assign it once capacity becomes available.",
@@ -131,7 +108,7 @@ export const releases: readonly Release[] = [
         body: "Creating an event that would push a group beyond its weekly capacity now triggers a warning before the event is created. The same warning appears when planning several events at once, for every date of a repeating event, and when previewing a workflow on a date. You can still proceed, but you'll have better visibility into the impact of your scheduling decisions.",
         after:
           "Group pages also provide an overview of the upcoming four weeks.",
-        article: "workload",
+        article: "planning-capacity",
       },
       {
         kind: "new",
@@ -195,11 +172,10 @@ export const releases: readonly Release[] = [
         body: "Notifications have been expanded to cover more of the day-to-day workflow. Members are now notified when:",
         items: [
           "A task dependency is completed and their task becomes available.",
-          "Their weekly capacity becomes available again.",
-          "They receive a task that exceeds their capacity.",
+          "They receive a task that exceeds their capacity, with the reason.",
         ],
         after:
-          "Group leads are also notified when a task is waiting for its intended assignee.",
+          "Group leads are also notified when a task is waiting for its intended assignee, and again when that person has room for it.",
         article: "notifications",
       },
       {
@@ -211,7 +187,7 @@ export const releases: readonly Release[] = [
       {
         kind: "improved",
         title: "Help Center",
-        body: "New documentation and illustrations have been added to cover the features and changes introduced in Patch 1.2.",
+        body: "New documentation and illustrations have been added to cover the features and changes introduced in Patch 1.2. Help is now organized by area (Workflows, Workload, Tasks and more), and each new article opens with a TL;DR.",
       },
       {
         kind: "fixed",

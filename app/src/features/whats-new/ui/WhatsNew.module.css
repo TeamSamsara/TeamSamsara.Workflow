@@ -1,6 +1,6 @@
 /* File : /TeamSamsara.Workflow/app/src/features/whats-new/ui/WhatsNew.module.css
-   Version : 2.0.0
-   Latest commit: feature/1.2-patch-notes-look
+   Version : 2.1.0
+   Latest commit: feature/1.2-help-areas
    Author : Gerrah
    Purpose : Look of What's new: the panel after a release (a dark header, a
    progress bar, one highlight at a time with its picture across the panel)
@@ -145,6 +145,19 @@
   color: var(--color-text);
   font-size: var(--text-meta);
   font-weight: var(--weight-bold);
+}
+
+/* A change explained in more than one help article. */
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1-5) var(--space-4);
+}
+
+.linksLabel {
+  color: var(--color-text-muted);
+  font-size: var(--text-meta);
 }
 
 .kind {

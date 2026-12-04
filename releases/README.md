@@ -21,6 +21,9 @@ the code. `index.ts` lists every release, newest first; each entry follows
   - `audience: "admins"` shows it only to Administrators
   - `article`: the id of the help article that explains it (see
     `app/src/features/onboarding/docs/articles.ts`)
+  - `moreArticles`: other help articles about it, when one change touches
+    more than one job (doing the tasks, and setting them up). One patch note
+    can introduce several related things; each article explains one of them.
   - `tagline`: one bold line under the title
   - `items` and `after`: a list after the body, and a paragraph after it
   - `area`: for fixes, the part of Playbook it's in ("Events and Workflows")
