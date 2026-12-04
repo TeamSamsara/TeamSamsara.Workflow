@@ -1,6 +1,6 @@
 // File : /TeamSamsara.Workflow/app/src/views/docs/DocsView.tsx
-// Version : 1.3.0
-// Latest commit: feature/1.2-feature-pages
+// Version : 1.4.0
+// Latest commit: feature/1.2-help-areas
 // Author : Gerrah
 // Purpose : Documentation: the articles for what your roles let you do, in
 // groups, with a search; one article open beside the list, with "Show me in
@@ -18,6 +18,7 @@ import {
   usePermissions,
 } from "@/core/access";
 import {
+  articleFor,
   DocPicture,
   docsFor,
   searchDocs,
@@ -178,6 +179,9 @@ export function DocsView() {
       ? all.find((entry) => entry.article.id === articleId)
       : all[0];
   const nextEntry = open ? all[all.indexOf(open) + 1] : undefined;
+  const chapter = open
+    ? (open.article.chapter ?? open.group.chapter)
+    : undefined;
   const myChapters = new Set(walkthrough.chapters.map((chapter) => chapter.id));
 
   return (
@@ -235,6 +239,9 @@ export function DocsView() {
             <div key={group.id} className={styles.group}>
               <div className={styles.groupHead}>
                 <h2 className={styles.groupTitle}>{group.title}</h2>
+                {group.summary ? (
+                  <p className={styles.groupSummary}>{group.summary}</p>
+                ) : null}
               </div>
               <ul className={styles.links}>
                 {group.articles.map((article) => (
@@ -265,12 +272,10 @@ export function DocsView() {
               article={open.article}
               canShow={
                 !viewedRole &&
-                Boolean(open.group.chapter) &&
-                myChapters.has(open.group.chapter ?? "yours")
+                Boolean(chapter) &&
+                myChapters.has(chapter ?? "yours")
               }
-              onShow={() =>
-                open.group.chapter && walkthrough.start([open.group.chapter])
-              }
+              onShow={() => chapter && walkthrough.start([chapter])}
               next={nextEntry?.article}
               onNext={() =>
                 nextEntry && navigate(docsPath(nextEntry.article.id))
@@ -325,8 +330,8 @@ function ArticleView({
             {Text.newIn(newIn)}
           </Link>
         ) : null}
-        {group.requiresLabel
-          ? Text.shownTo(group.requiresLabel)
+        {articleFor(group, article)
+          ? Text.shownTo(articleFor(group, article) ?? "")
           : Text.shownToAll}
       </span>
       {article.tldr?.length ? (
