@@ -1,5 +1,5 @@
 // File : /TeamSamsara.Workflow/app/src/features/whats-new/ui/WhatsNewDialog.tsx
-// Version : 2.3.0
+// Version : 2.4.0
 // Latest commit: feature/1.2-patch-notes-page
 // Author : Gerrah
 // Purpose : What's new, the first time someone opens Playbook after a
@@ -18,8 +18,7 @@ import { Modal } from "@/shared/components/Modal/Modal";
 import { RoutePaths } from "@/shared/constants/routePaths";
 import { useWhatsNew } from "../hooks/useWhatsNew";
 import { ChangeLinks } from "./ChangeLinks";
-import { ReleasePicture } from "./ReleasePicture";
-import { hasPicture } from "./releasePictures";
+import { ChangeImage } from "./ReleasePicture";
 import {
   releaseDay,
   shortVersion,
@@ -100,11 +99,7 @@ export function WhatsNewDialog() {
             />
           ))}
         </div>
-        {hasPicture(change.picture) ? (
-          <div className={styles.picture} aria-hidden="true">
-            <ReleasePicture name={change.picture} />
-          </div>
-        ) : null}
+        <ChangeImage change={change} className={styles.picture} />
         <div className={styles.change}>
           <span className={styles.changeMeta}>
             <span className={styles.kind} data-kind={change.kind}>

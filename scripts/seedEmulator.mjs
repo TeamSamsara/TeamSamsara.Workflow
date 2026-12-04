@@ -1,6 +1,6 @@
 // File : /TeamSamsara.Workflow/scripts/seedEmulator.mjs
-// Version : 1.19.0
-// Latest commit: feature/1.2-docs-seed
+// Version : 1.20.0
+// Latest commit: feature/1.2-patch-notes-page
 // Author : Gerrah
 // Purpose : Fills the local emulators with a ready-made workspace and test
 // accounts, so the app can be tried without touching the real project. It wipes
@@ -504,6 +504,8 @@ function release12(now, uidOf, timeZone) {
     }),
     launchBanner: fromLaunch("banner", {
       title: "Launch banner",
+      notes:
+        "The banner for the launch page and the socials, 1600 × 900. Use the photos from the shoot and the new logo.",
       workGroupId: "design",
       memberId: uidOf("sam"),
       dueAt: week.at(2, 15),
@@ -705,6 +707,13 @@ async function main() {
           ...group,
           leadIds: id === "design" ? [uidOf("alex")] : [],
           usualWeek: group.usualWeek ?? null,
+          // Design hands out its tasks, so what no one had room for waits
+          // with Claim on My tasks (Alex leads it and is left out).
+          assign: {
+            on: id === "design",
+            headsUpHours: 24,
+            skip: id === "design" ? [uidOf("alex")] : [],
+          },
           createdAt: now,
         }),
       ),

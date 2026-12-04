@@ -1,6 +1,6 @@
 // File : /TeamSamsara.Workflow/releases/index.ts
-// Version : 1.3.0
-// Latest commit: feature/1.2-help-areas
+// Version : 1.4.0
+// Latest commit: feature/1.2-patch-notes-page
 // Author : Gerrah
 // Purpose : Every release of Playbook, newest first, as people read about it
 // in What's new. The notes are written together before each release (see
@@ -10,7 +10,12 @@
 
 import type { Release } from "./types.js";
 
-export type { ChangeKind, Release, ReleaseChange } from "./types.js";
+export type {
+  ReleaseScreenshot,
+  ChangeKind,
+  Release,
+  ReleaseChange,
+} from "./types.js";
 export { ChangeKinds } from "./types.js";
 export {
   articlesOf,
@@ -56,7 +61,12 @@ export const releases: readonly Release[] = [
           "Administrators can still assign work beyond someone's capacity, but Playbook will ask for a reason and record it in the Activity feed.",
         article: "your-week",
         moreArticles: ["workload", "planning-capacity"],
-        picture: "yourWeek",
+        screenshot: {
+          src: "/releases/1.2/workload.webp",
+          alt: "My tasks: tasks waiting for someone in Design, one with Claim and two too big for the week, beside Your week reading Limited.",
+          width: 2000,
+          height: 915,
+        },
       },
       {
         kind: "new",
@@ -73,7 +83,12 @@ export const releases: readonly Release[] = [
           "Tasks waiting on another task appear under Waiting on others in My Tasks. Once the required task is completed or approved, the waiting task automatically unlocks and the assigned person receives a notification. You can also configure what happens when a previous step becomes overdue, and if something needs to get done anyway, the task can be started early with a reason.",
         article: "waiting-on-others",
         moreArticles: ["step-order"],
-        picture: "waitingTask",
+        screenshot: {
+          src: "/releases/1.2/dependencies.webp",
+          alt: "A task page: the Order card says the task is locked until Print the flyers is approved, with Start anyway, and the tasks before and after it.",
+          width: 2000,
+          height: 1150,
+        },
       },
       {
         kind: "new",
@@ -85,7 +100,12 @@ export const releases: readonly Release[] = [
         after:
           "A persistent indicator appears while viewing another role, allowing administrators to return to their own account view at any time.",
         article: "view-as-role",
-        picture: "viewingAs",
+        screenshot: {
+          src: "/releases/1.2/view-as-role.webp",
+          alt: "Playbook viewed as the Team manager role: a bar across the top with Stop viewing, and the menu without Settings.",
+          width: 2000,
+          height: 903,
+        },
       },
       {
         kind: "new",

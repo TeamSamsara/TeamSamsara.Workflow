@@ -1,10 +1,10 @@
 /* File : /TeamSamsara.Workflow/app/src/features/whats-new/ui/WhatsNew.module.css
-   Version : 2.1.0
-   Latest commit: feature/1.2-help-areas
+   Version : 2.2.0
+   Latest commit: feature/1.2-patch-notes-page
    Author : Gerrah
    Purpose : Look of What's new: the panel after a release (a dark header, a
    progress bar, one highlight at a time with its picture across the panel)
-   and the patch notes page (a dark header with the counts, then the
+   and the patch notes page (a dark header with the intro, then the
    highlights, the other changes and the closing words). */
 
 /* The panel */
@@ -101,6 +101,23 @@
   border-radius: var(--radius-card);
   background: var(--color-page);
   overflow: hidden;
+}
+
+/* A screenshot: the app as it is, edge to edge in its frame. */
+.shotFrame {
+  padding: 0;
+  background: var(--color-page);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.shot {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.picture.shotFrame {
+  border: var(--border-width) solid var(--color-border);
 }
 
 .change {
@@ -281,37 +298,6 @@
   max-width: 68ch;
   color: var(--color-nav-text);
   line-height: 1.6;
-}
-
-.counts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  margin: var(--space-2) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.count {
-  display: flex;
-  flex-direction: column;
-  padding: var(--space-2-5) var(--space-4);
-  border: var(--border-width) solid var(--color-nav-active);
-  border-radius: var(--radius-field);
-  color: var(--color-nav-muted);
-  font-size: var(--text-small);
-}
-
-.count b {
-  color: #ffffff;
-  font-family: var(--font-display);
-  font-size: 28px;
-  font-weight: var(--weight-regular);
-  line-height: 1.1;
-}
-
-.count:first-child b {
-  color: var(--color-accent);
 }
 
 .toolbar {
