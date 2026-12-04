@@ -1,14 +1,17 @@
 // File : /TeamSamsara.Workflow/app/src/views/docs/DocsView.tsx
-// Version : 1.2.0
-// Latest commit: feature/release-1.2
+// Version : 1.3.0
+// Latest commit: feature/1.2-feature-pages
 // Author : Gerrah
 // Purpose : Documentation: the articles for what your roles let you do, in
 // groups, with a search; one article open beside the list, with "Show me in
-// the app" to play its walkthrough chapter. People who manage the workspace
-// can view it as any role sees it.
+// the app" to play its walkthrough chapter. An article opens with its TL;DR,
+// then the in-depth look; one about something new in the latest release says
+// so, and opened from the patch notes, it links back to them. People who
+// manage the workspace can view it as any role sees it.
 
+import { latestRelease, releases } from "@releases/index";
 import { useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import {
   ManagePermissions,
   resolvePermissions,
@@ -208,15 +211,46 @@ function ArticleView({
   next: Article | undefined;
   onNext: () => void;
 }) {
+  const location = useLocation();
+  // Opened from the patch notes (or the What's new panel): a way back.
+  const cameFromRelease =
+    (location.state as { fromRelease?: string } | null)?.fromRelease ?? null;
+  const latest = latestRelease(releases);
+  const newIn = latest?.changes.some((change) => change.article === article.id)
+    ? latest.version
+    : null;
   return (
     <>
+      {cameFromRelease ? (
+        <Link to={docsPath(WhatsNewArticle)} className={styles.back}>
+          ← {Text.backToRelease(cameFromRelease)}
+        </Link>
+      ) : null}
       <span className={styles.crumb}>{group.title}</span>
       <h2 className={styles.title}>{article.title}</h2>
       <span className={styles.who}>
+        {newIn ? (
+          <Link to={docsPath(WhatsNewArticle)} className={styles.newIn}>
+            {Text.newIn(newIn)}
+          </Link>
+        ) : null}
         {group.requiresLabel
           ? Text.shownTo(group.requiresLabel)
           : Text.shownToAll}
       </span>
+      {article.tldr?.length ? (
+        <section className={styles.tldr} aria-label={Text.tldr}>
+          <span className={styles.tldrLabel}>{Text.tldr}</span>
+          <ul className={styles.tldrList}>
+            {article.tldr.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+      {article.tldr?.length ? (
+        <h3 className={styles.inDepth}>{Text.inDepth}</h3>
+      ) : null}
       {article.body.map((block, index) => (
         <BlockView key={index} block={block} />
       ))}

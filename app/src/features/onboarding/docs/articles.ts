@@ -1,6 +1,6 @@
 // File : /TeamSamsara.Workflow/app/src/features/onboarding/docs/articles.ts
-// Version : 1.12.0
-// Latest commit: feature/1.2-docs-seed
+// Version : 1.13.0
+// Latest commit: feature/1.2-feature-pages
 // Author : Gerrah
 // Purpose : The Documentation: one short article per feature, in groups. Each
 // group (or article) is for the people with its permission, the same as the
@@ -49,6 +49,8 @@ export interface Article {
   title: string;
   /** One line, for search and the list. */
   summary: string;
+  /** The feature in a few lines, shown first as TL;DR; the body is the in-depth look. */
+  tldr?: readonly string[];
   body: readonly Block[];
 }
 
@@ -97,6 +99,11 @@ export const DocGroups: readonly DocGroup[] = [
         id: "calendar",
         title: "The calendar",
         summary: "What shows on your calendar, and month, week or list.",
+        tldr: [
+          "Calendars lists every calendar you can open as cards, each on a page of its own you can link to.",
+          "My calendar shows your events, events for everyone, the ones you made and your appointments.",
+          "Switch between month, week and list, and turn on Show tasks to see tasks at their due time.",
+        ],
         body: [
           p(
             "The calendar opens on My calendar: the events you're in, yourself or through your work groups, events for everyone, the events you made and your personal appointments.",
@@ -245,6 +252,11 @@ export const DocGroups: readonly DocGroup[] = [
         id: "notifications",
         title: "Notifications",
         summary: "The bell: what needs you, and reminders.",
+        tldr: [
+          "The bell counts what's new: tasks for you, reviews, approvals, events and reminders.",
+          "New in 1.2: when a task you wait on is done, when you have room again, and when you're given a task past your capacity.",
+          "Choose what you get, and by email, on Your account › Notifications.",
+        ],
         body: [
           p("The bell at the top of the menu counts what's new:"),
           list(
@@ -252,6 +264,9 @@ export const DocGroups: readonly DocGroup[] = [
             "Yours approved, or sent back with changes.",
             "Events you're added to, moved or cancelled, and events asking you to reply.",
             "Reminders before a task is due and before an event starts.",
+            "A task you were waiting on is done, so yours can start.",
+            "You have room in your week again, or you were given a task past your capacity.",
+            "For group leads: a task waiting in your group for the person it's meant for.",
           ),
           p("Nothing you do yourself notifies you."),
           figure(
@@ -267,7 +282,7 @@ export const DocGroups: readonly DocGroup[] = [
             ),
             callout(
               "One for work done in bulk",
-              "A planned set or repeat sends one summary, not one per task. So does a changed workflow, saying how many of your upcoming tasks moved.",
+              "A planned set or repeat sends one summary, not one per task. So do tasks moved after a workflow is saved, saying how many of yours moved.",
             ),
           ),
           p(
@@ -329,6 +344,11 @@ export const DocGroups: readonly DocGroup[] = [
         id: "your-week",
         title: "Your week",
         summary: "Available, Limited or At capacity, and why Claim can be off.",
+        tldr: [
+          "My tasks shows your week in one word: Available, Limited, At capacity or Over capacity.",
+          "A bigger task (an approval, a long checklist, posting to several platforms) counts twice.",
+          "Claim is off for a task that doesn't fit your week, with the reason beside it.",
+        ],
         body: [
           p(
             "My tasks shows how your week looks: Available, Limited or At capacity. It counts the tasks you have that week, and bigger tasks count for more.",
@@ -359,6 +379,11 @@ export const DocGroups: readonly DocGroup[] = [
         title: "Tasks waiting on others",
         summary:
           "Why a task is locked, Start anyway, and what comes before and after.",
+        tldr: [
+          "Some tasks are locked until another task is done or approved. They're listed apart, under Waiting on others.",
+          "You get a notification the moment one can start.",
+          "If it really can't wait, whoever has it, or a lead of its group, can start it anyway and say why.",
+        ],
         body: [
           p(
             "Some tasks can only start once another task has done something first: been done, approved, sent for review, or given its live link. Until then the task is locked.",
@@ -680,6 +705,11 @@ export const DocGroups: readonly DocGroup[] = [
         id: "team-week",
         title: "A group's week",
         summary: "Who's free when, for a work group.",
+        tldr: [
+          "Team availability lists your work groups, each on a page of its own.",
+          "Each hour is shaded by how many people are free, so the best time stands out.",
+          "Click an hour to see who's free and create an event then.",
+        ],
         body: [
           p(
             "Calendar › Availability › Team availability lists your work groups as cards. Open one to see its week and find a time that works.",
@@ -775,6 +805,11 @@ export const DocGroups: readonly DocGroup[] = [
         id: "step-order",
         title: "The order of steps",
         summary: "Order rules: what has to happen before a step can start.",
+        tldr: [
+          "A step can come after another one and wait until it's done or approved, or only follow it.",
+          "Choose what happens when a step waits on several others, or when the one before it is late.",
+          "Checks beside the step catch loops and steps due out of order, some with a fix in one click.",
+        ],
         body: [
           p(
             "Steps are listed in due order. A step's order rules say how it fits with the others. Each rule reads left to right: how it relates, which step, and what has to happen.",
@@ -822,6 +857,11 @@ export const DocGroups: readonly DocGroup[] = [
         title: "The Flow view",
         summary:
           "A workflow's steps, or an event's tasks, in time order with what waits for what.",
+        tldr: [
+          "Switch a workflow or an event from List to Flow to see its steps or tasks in time order.",
+          "Solid lines: something has to happen first. Dashed: only the order.",
+          "In a workflow, drag from one step onto another to link them, and click a link to change it.",
+        ],
         body: [
           p(
             "Switch a workflow from List to Flow to see its steps in columns by when they're due, linked by their order rules.",
@@ -863,6 +903,11 @@ export const DocGroups: readonly DocGroup[] = [
         id: "preview-on-a-date",
         title: "Preview on a date",
         summary: "The tasks a workflow would make for an event on a date.",
+        tldr: [
+          "Pick a date to see the tasks a workflow would make for an event then.",
+          "Each shows when it's due, who gets it and how full their week already is.",
+          "Late tasks and groups going over capacity are flagged. Nothing is created.",
+        ],
         body: [
           p(
             "Preview on a date shows the tasks the workflow, as it is in the editor, would make for an event starting when you say. Nothing is created, and it works before you save.",
@@ -914,6 +959,11 @@ export const DocGroups: readonly DocGroup[] = [
         title: "Changing a workflow",
         summary:
           "Upcoming events follow your changes; due times move only when you say.",
+        tldr: [
+          "Saving a workflow updates the open tasks of upcoming events. Anything changed by hand stays.",
+          "Due times never move on their own: after saving, you choose which tasks to move.",
+          "The people whose tasks change are told once.",
+        ],
         body: [
           p(
             "Save a workflow and every upcoming event that uses it updates its open tasks in a moment: who they're given to, titles, notes, checklists, post text and their order. A step you add becomes a task on each of those events.",
@@ -1033,6 +1083,11 @@ export const DocGroups: readonly DocGroup[] = [
         id: "roles",
         title: "Roles and permissions",
         summary: "What people can do.",
+        tldr: [
+          "A role is a set of permissions. Someone with several roles can do what any of them allows.",
+          "You manage only roles below your own, and give only permissions you hold.",
+          "Create events (it was Plan events) lets people create events.",
+        ],
         body: [
           figure(
             "rolesList",
@@ -1055,6 +1110,11 @@ export const DocGroups: readonly DocGroup[] = [
         id: "view-as-role",
         title: "Viewing as a role",
         summary: "See the app the way people with a role see it.",
+        tldr: [
+          "Settings › Roles › View as shows Playbook the way people with that role see it.",
+          "A bar stays on every page until you stop viewing.",
+          "Nothing you do while viewing is done as them.",
+        ],
         body: [
           p(
             "To check what a role lets people see, open it in Settings › Roles and pick View as. It's there for people who manage roles, for roles below their own.",
@@ -1081,6 +1141,11 @@ export const DocGroups: readonly DocGroup[] = [
         id: "workload",
         title: "Workload and usual weeks",
         summary: "How much people and groups take on in a week.",
+        tldr: [
+          "Everyone, every group and the workspace has a usual week: about how many tasks they take on.",
+          "Tasks go to whoever has the most room that week. People see their week as a word, never the number.",
+          "Owners and Administrators can give a task past someone's capacity, with a reason Activity keeps.",
+        ],
         body: [
           p(
             "Everyone has a usual week: about how many tasks they take on in a week. New members start at everyone's usual week, set in Settings › General. Someone's own is set on their member page, and a group's in its settings. Only Owners and Administrators change them, and Activity keeps every change.",
