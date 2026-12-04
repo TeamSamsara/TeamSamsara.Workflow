@@ -1,6 +1,6 @@
 // File : /TeamSamsara.Workflow/app/src/app/layouts/AppLayout/navItems.ts
-// Version : 1.5.0
-// Latest commit: feature/audit-fixes
+// Version : 1.6.0
+// Latest commit: feature/1.2-patch-notes-page
 // Author : Gerrah
 // Purpose : The main menu, in order: where each item goes, its label, its icon,
 // and the permissions it needs to show.
@@ -46,6 +46,7 @@ export const navItems: readonly NavItem[] = [
   { to: RoutePaths.workflows, label: SidebarText.workflows, icon: "workflows" },
   { to: RoutePaths.groups, label: SidebarText.groups, icon: "members" },
   { to: RoutePaths.docs, label: SidebarText.docs, icon: "help" },
+  { to: RoutePaths.whatsNew, label: SidebarText.whatsNew, icon: "info" },
   {
     to: RoutePaths.settings,
     label: SidebarText.settings,

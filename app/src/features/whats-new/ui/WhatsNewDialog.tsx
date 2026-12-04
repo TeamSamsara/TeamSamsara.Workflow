@@ -1,6 +1,6 @@
 // File : /TeamSamsara.Workflow/app/src/features/whats-new/ui/WhatsNewDialog.tsx
-// Version : 2.2.0
-// Latest commit: feature/1.2-help-areas
+// Version : 2.3.0
+// Latest commit: feature/1.2-patch-notes-page
 // Author : Gerrah
 // Purpose : What's new, the first time someone opens Playbook after a
 // release: a header with the version, its date and how many changes, a bar
@@ -15,7 +15,7 @@ import { Link } from "react-router-dom";
 import { useDisplayTime } from "@/core/workspace";
 import { Button } from "@/shared/components/Button/Button";
 import { Modal } from "@/shared/components/Modal/Modal";
-import { docsPath, WhatsNewArticle } from "@/shared/constants/routePaths";
+import { RoutePaths } from "@/shared/constants/routePaths";
 import { useWhatsNew } from "../hooks/useWhatsNew";
 import { ChangeLinks } from "./ChangeLinks";
 import { ReleasePicture } from "./ReleasePicture";
@@ -59,7 +59,7 @@ export function WhatsNewDialog() {
       footer={
         <div className={styles.footer}>
           <Link
-            to={docsPath(WhatsNewArticle)}
+            to={RoutePaths.whatsNew}
             className={styles.everything}
             onClick={dismiss}
           >

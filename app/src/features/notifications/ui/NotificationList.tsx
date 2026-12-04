@@ -1,6 +1,6 @@
 // File : /TeamSamsara.Workflow/app/src/features/notifications/ui/NotificationList.tsx
-// Version : 1.5.0
-// Latest commit: feature/1.2-workload-b
+// Version : 1.7.0
+// Latest commit: feature/1.2-patch-notes-page
 // Author : Gerrah
 // Purpose : The notification list, in the bell's panel and on its own page:
 // a header with Mark all read and the settings, All / Unread, then Today and
@@ -19,12 +19,10 @@ import { Icon } from "@/shared/icons/Icon";
 import type { IconName } from "@/shared/icons/iconRegistry";
 import { useNow } from "@/shared/hooks/useNow";
 import {
-  docsPath,
   eventPath,
   eventSetPath,
   RoutePaths,
   taskPath,
-  WhatsNewArticle,
 } from "@/shared/constants/routePaths";
 import { formatDue } from "@/features/tasks";
 import { dayKey, formatShortDate } from "@/shared/time/dates";
@@ -110,7 +108,7 @@ export function NotificationList({
               note.kind === "tasksHandedOut"
             ? RoutePaths.myTasks
             : note.kind === "release"
-              ? docsPath(WhatsNewArticle)
+              ? RoutePaths.whatsNew
               : null;
     onOpen?.();
     if (to) navigate(to);

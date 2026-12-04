@@ -1,0 +1,10 @@
+/* File : /TeamSamsara.Workflow/app/src/views/whats-new/WhatsNewView.module.css
+   Version : 1.0.0
+   Latest commit: feature/1.2-patch-notes-page
+   Author : Gerrah
+   Purpose : The What's new page: the patch notes at a width that reads well. */
+
+.page {
+  width: 100%;
+  max-width: 1080px;
+}

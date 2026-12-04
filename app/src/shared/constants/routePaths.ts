@@ -1,6 +1,6 @@
 // File : /TeamSamsara.Workflow/app/src/shared/constants/routePaths.ts
-// Version : 1.18.0
-// Latest commit: feature/1.2-calendars-lists
+// Version : 1.19.0
+// Latest commit: feature/1.2-patch-notes-page
 // Author : Gerrah
 // Purpose : Every address in the app, in one place, so links and routes can
 // never disagree about where a page lives.
@@ -31,6 +31,10 @@ export const RoutePaths = {
   notifications: "/notifications",
   /** How everything works, for what you can do. */
   docs: "/docs",
+  /** The patch notes: what changed in each release, apart from the Documentation. */
+  whatsNew: "/whats-new",
+  /** Where the patch notes used to be; old notifications and emails lead here. */
+  docsWhatsNew: "/docs/whats-new",
   /** One article. */
   docsArticle: "/docs/:articleId",
   /** Every calendar the member can open, as cards. */
@@ -165,9 +169,6 @@ export function planSeveralPath(setId?: string): string {
     ? `/events/new/several?set=${encodeURIComponent(setId)}`
     : "/events/new/several";
 }
-
-/** The help page that lists every release: /docs/whats-new. */
-export const WhatsNewArticle = "whats-new";
 
 /** /docs/:articleId */
 export function docsPath(articleId?: string): string {

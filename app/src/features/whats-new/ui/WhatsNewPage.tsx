@@ -1,8 +1,8 @@
 // File : /TeamSamsara.Workflow/app/src/features/whats-new/ui/WhatsNewPage.tsx
-// Version : 2.2.0
-// Latest commit: feature/1.2-help-areas
+// Version : 2.3.0
+// Latest commit: feature/1.2-patch-notes-page
 // Author : Gerrah
-// Purpose : Help › What's new: a release's full patch notes. Its header (the
+// Purpose : What's new: a release's full patch notes, on a page of their own. Its header (the
 // version, its date, the intro and how many changes of each kind), a version
 // picker and a filter, then Highlights (each with its picture), New
 // features, Improvements and Bug fixes, each change with its tagline, text,

@@ -1,6 +1,6 @@
 // File : /TeamSamsara.Workflow/functions/src/emails/templates.ts
-// Version : 1.4.0
-// Latest commit: feature/1.2-patch-notes-look
+// Version : 1.5.0
+// Latest commit: feature/1.2-patch-notes-page
 // Author : Gerrah
 // Purpose : Every email Playbook sends, built on the shared layout: the
 // invite, the forgot-password email, the test email, one per kind of
@@ -456,7 +456,7 @@ export function releaseEmail(
         ...fixes.map((change) => box("Fixed", change.body, "good")),
         button("See what's new", link),
         paragraph(
-          `Each change explained, with pictures, in Playbook under Help › What's new.`,
+          `Each change explained, with pictures, in Playbook under What's new.`,
           "small",
         ),
       ),
