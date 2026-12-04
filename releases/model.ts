@@ -1,6 +1,6 @@
 // File : /TeamSamsara.Workflow/releases/model.ts
-// Version : 1.0.0
-// Latest commit: feature/whats-new
+// Version : 1.1.0
+// Latest commit: feature/1.2-help-areas
 // Author : Gerrah
 // Purpose : Reading the release notes: which is the latest, which one a
 // person hasn't seen yet, what an Administrator sees that others don't, and
@@ -54,6 +54,14 @@ export function unseenRelease(
 }
 
 /** What the panel steps through: the highlights, or the first few new things. */
+/** Every help article a change links to, the main one first. */
+export function articlesOf(change: ReleaseChange): string[] {
+  return [
+    ...(change.article ? [change.article] : []),
+    ...(change.moreArticles ?? []),
+  ];
+}
+
 export function highlightsOf(release: Release, most = 5): ReleaseChange[] {
   const marked = release.changes.filter((change) => change.highlight);
   const picked = marked.length

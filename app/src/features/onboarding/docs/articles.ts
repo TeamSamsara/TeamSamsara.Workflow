@@ -1,9 +1,11 @@
 // File : /TeamSamsara.Workflow/app/src/features/onboarding/docs/articles.ts
-// Version : 1.13.0
-// Latest commit: feature/1.2-feature-pages
+// Version : 1.14.0
+// Latest commit: feature/1.2-help-areas
 // Author : Gerrah
-// Purpose : The Documentation: one short article per feature, in groups. Each
-// group (or article) is for the people with its permission, the same as the
+// Purpose : The Documentation, in groups by the area of the product (Workflows,
+// Workload, Tasks…). Each article answers one question or covers one task, and
+// its title says that, not the name of a button. A group (or one of its
+// articles) is for the people with its permission, the same as the
 // walkthrough's chapters, and "Show me in the app" plays that chapter.
 
 import type { PermissionKey } from "@/core/access";
@@ -50,21 +52,40 @@ export type Block =
   /** Other articles worth reading next, by id. */
   | { kind: "related"; ids: readonly string[] };
 
+/**
+ * One Help article. One article answers one question, or covers one task; two
+ * articles that share an idea link to each other instead of both explaining it.
+ */
 export interface Article {
+  /** Its address; kept when the title changes, so links keep working. */
   id: string;
+  /** What the reader will learn or do ("Setting step order"), not a button's name. */
   title: string;
-  /** One line, for search and the list. */
+  /** One line that tells it apart in search and the list. */
   summary: string;
-  /** The feature in a few lines, shown first as TL;DR; the body is the in-depth look. */
+  /** The practical takeaway in a few lines, shown first as TL;DR. */
   tldr?: readonly string[];
-  /** Why it exists and what it changes, in a few paragraphs, before the in-depth look. */
+  /**
+   * The problem and the thinking behind it, only as far as it's this article's:
+   * context another article already gives is linked to, not told again.
+   */
   overview?: readonly string[];
+  /** Exactly how it works: the in-depth look. */
   body: readonly Block[];
+  /** Who it's for, when not everyone its group is for (undefined: the group's). */
+  requires?: readonly PermissionKey[] | null;
+  /** Its "For" label, with requires. */
+  requiresLabel?: string;
+  /** The walkthrough chapter that shows it, when not its group's. */
+  chapter?: ChapterId;
 }
 
 export interface DocGroup {
   id: string;
+  /** The area of the product ("Workflows"). */
   title: string;
+  /** What the area is for, in a few words, under its title in the list. */
+  summary?: string;
   /** Shown to people with one of these; null is everyone. */
   requires: readonly PermissionKey[] | null;
   /** Its label in the list, e.g. "Create events". */
@@ -106,6 +127,7 @@ export const DocGroups: readonly DocGroup[] = [
   {
     id: "around",
     title: "Getting around",
+    summary: "Find your way around Playbook",
     requires: null,
     chapter: "gettingAround",
     articles: [
@@ -309,6 +331,7 @@ export const DocGroups: readonly DocGroup[] = [
   {
     id: "tasks",
     title: "Tasks",
+    summary: "Do your tasks, and the ones that wait on others",
     requires: ["doAssignedTasks"],
     chapter: "myTasks",
     articles: [
@@ -355,110 +378,8 @@ export const DocGroups: readonly DocGroup[] = [
         ],
       },
       {
-        id: "your-week",
-        title: "Your week",
-        summary:
-          "See your weekly workload at a glance, understand your capacity, and know why a task can't be claimed.",
-        tldr: [
-          "Your week gives you a clear picture of your workload: Available, Limited, At capacity or Over capacity.",
-          "Bigger tasks count twice, so your workload reflects the effort involved, not just the number of tasks.",
-          "Claim is disabled when a task doesn't fit your available capacity, with an explanation of why.",
-        ],
-        overview: [
-          "Knowing how many tasks someone has isn't always enough to understand how much work they're actually carrying. A quick task and a task involving approvals, multiple checklist steps or several publishing platforms can require very different amounts of time and effort.",
-          "We wanted to make workload distribution more predictable, while giving everyone a better understanding of their own capacity. The goal wasn't simply to limit how many tasks someone can take on, but to help prevent uneven workloads before they become a problem.",
-          "**Your week introduces a weekly capacity model that looks at both the number and the complexity of your assigned tasks.** Instead of leaving people to guess whether they have room for more work, Playbook gives them a clear status and explains when something doesn't fit.",
-          "Tasks are evaluated against each person's usual weekly capacity, with more demanding tasks carrying additional weight. This information also feeds into task assignment and claiming, helping Playbook distribute work to people who actually have room for it.",
-          "The result is a more transparent way to manage workloads: people can see what's already on their plate, anticipate busier weeks, and understand why certain tasks are available to them while others aren't.",
-        ],
-        body: [
-          facts(
-            ["Where", "My tasks, in the Your week card"],
-            ["Who", "Everyone who does tasks"],
-            ["Set by", "Your usual week is set by Owners and Administrators"],
-            [
-              "Changes",
-              "As soon as a task is assigned to you, moved, or completed",
-            ],
-          ),
-          h("Your week at a glance"),
-          p(
-            "Your week brings your capacity information directly into My tasks, alongside the waiting list.",
-          ),
-          figure(
-            "yourWeek",
-            "",
-            callout(
-              "Your week",
-              "See your current workload in one word, along with the tasks contributing to it. Upcoming weeks are also displayed so you can anticipate busy periods.",
-            ),
-            callout(
-              "Claim",
-              "When a waiting task doesn't fit your available capacity, Claim is disabled and the reason is displayed. A smaller task may still fit even when a bigger one doesn't.",
-            ),
-            callout(
-              "The four statuses",
-              "Available, Limited, At capacity and Over capacity give you an immediate understanding of your workload.",
-            ),
-          ),
-          h("What the four statuses mean"),
-          list(
-            "**Available:** Room for at least two more workload points, so even a bigger task fits.",
-            "**Limited:** Room for one more workload point. Quick tasks can still fit, but bigger ones cannot.",
-            "**At capacity:** No remaining room. New tasks are assigned to someone else or remain waiting for someone in the group.",
-            "**Over capacity:** Your workload exceeds your usual weekly capacity. Only an Owner or Administrator can authorize this, and they must provide a reason.",
-          ),
-          h("How a week is counted"),
-          list(
-            "Each open task due that week counts as one. A bigger task counts as two.",
-            "A task is considered bigger when it requires approval, has a checklist of 3 or more items, or publishes to 2 or more platforms.",
-            "Tasks without a due time count toward every week, since they could be scheduled in any of them.",
-            "Completed tasks no longer count. Tasks assigned to an entire group don't count until someone claims them.",
-            "Weeks start on Monday or Sunday, depending on your workspace settings.",
-          ),
-          tip(
-            "For example, if your usual weekly capacity is 3, and you have one quick task and one task requiring approval, your workload is 1 + 2 = 3. You're At capacity.",
-          ),
-          h("Claiming a waiting task"),
-          steps(
-            "Open My tasks. Tasks that couldn't be assigned to anyone with available capacity appear under **Waiting for someone in your group**.",
-            "Claim is enabled when the task fits your available capacity in the week it's due, not necessarily the current week.",
-            "If it doesn't fit, Claim is disabled and displays one of two explanations: **Too big for your week** or **No room in your week**.",
-          ),
-          h("When someone gives you a task"),
-          p(
-            "Leads and people who reassign tasks can't assign work to someone who has no remaining capacity for that week.",
-          ),
-          p(
-            "Owners and Administrators can override this limit when necessary. They must provide a reason, which is included in the notification you receive. Your leads are also notified, and the action is recorded in Activity.",
-          ),
-          p(
-            "When this happens, your workload status changes to **Over capacity**.",
-          ),
-          qa(
-            [
-              "Why does it say At capacity when I only have two tasks?",
-              "One of your tasks is probably considered bigger, meaning it counts as two workload points. Tasks without a due time also count toward every week.",
-            ],
-            [
-              "Can I change my usual week?",
-              "No. Only Owners and Administrators can configure usual weekly capacity. If yours doesn't reflect the amount of work you can realistically take on, speak with your lead.",
-            ],
-            [
-              "Does anyone see my number?",
-              "Other people see your workload status as a word, never the actual capacity number. Only Owners and Administrators can configure and see the number.",
-            ],
-            [
-              "I finished a task. When does my week update?",
-              "Immediately. Completed tasks stop counting toward your workload as soon as they're marked as done.",
-            ],
-          ),
-          related("workload", "my-tasks", "waiting-on-others"),
-        ],
-      },
-      {
         id: "waiting-on-others",
-        title: "Tasks waiting on others",
+        title: "Managing blocked tasks",
         summary:
           "Understand why a task is locked, when it becomes available, and when you can start it anyway.",
         tldr: [
@@ -467,11 +388,8 @@ export const DocGroups: readonly DocGroup[] = [
           "If work needs to move forward before a dependency is met, the assignee or a lead of their group can use Start anyway and provide a reason.",
         ],
         overview: [
-          "In a structured workflow, tasks don't always happen independently. Some work needs to be completed, reviewed or approved before the next step can begin. Without a way to represent these dependencies, people have to rely on manual coordination, remember what needs to happen first, or risk starting work before everything is ready.",
-          "We wanted Playbook to make these relationships explicit, so everyone can understand not only what they need to do, but also what needs to happen before they can do it.",
-          "**Tasks waiting on others introduces task dependencies directly into workflows.** When a workflow step has an order rule, the tasks generated from it inherit those dependencies. Playbook then manages the relationship automatically: tasks that aren't ready remain locked, their blockers are visible, and they become available as soon as the required conditions are met.",
-          "We also wanted to avoid making workflows unnecessarily rigid. Not every delay should bring an entire process to a halt, and sometimes a team needs to move forward despite an outstanding dependency. That's why we introduced Start anyway: a controlled override that lets the responsible person move ahead while keeping the original dependency intact and recording why the decision was made.",
-          "The result is a clearer connection between tasks, fewer coordination gaps, and better visibility into how work progresses across an entire workflow.",
+          "**A blocked task is one that can't start yet because it depends on another task.** Playbook shows what it's waiting for, unlocks it the moment that happens, and tells you.",
+          "Not every delay should hold the work up. Start anyway lets the task's assignee, or a lead of its group, move ahead with a reason, while what it depends on stays as it is. What a task waits for is set in its workflow, by the people who edit workflows.",
         ],
         body: [
           facts(
@@ -624,8 +542,303 @@ export const DocGroups: readonly DocGroup[] = [
     ],
   },
   {
+    id: "workload",
+    title: "Workload",
+    summary: "Understand capacity and distribute work",
+    requires: null,
+    articles: [
+      {
+        id: "your-week",
+        title: "Understanding your weekly workload",
+        summary:
+          "See your weekly workload at a glance, understand your capacity, and know why a task can't be claimed.",
+        tldr: [
+          "Your week gives you a clear picture of your workload: Available, Limited, At capacity or Over capacity.",
+          "Bigger tasks count twice, so your workload reflects the effort involved, not just the number of tasks.",
+          "Claim is disabled when a task doesn't fit your available capacity, with an explanation of why.",
+        ],
+        overview: [
+          "**Your week shows how much work is already on your plate, as one word.** It counts both the number and the complexity of your tasks, so a week with one task that needs approval can be as full as a week with two quick ones.",
+          "It also explains what Playbook decides for you: why a waiting task can't be claimed, why a task went to someone else, and when someone has given you work past your usual week. Your usual week, the number it's measured against, is set by your Owners and Administrators.",
+        ],
+        requires: ["doAssignedTasks"],
+        chapter: "myTasks",
+        body: [
+          facts(
+            ["Where", "My tasks, in the Your week card"],
+            ["Who", "Everyone who does tasks"],
+            ["Set by", "Your usual week is set by Owners and Administrators"],
+            [
+              "Changes",
+              "As soon as a task is assigned to you, moved, or completed",
+            ],
+          ),
+          h("Your week at a glance"),
+          p(
+            "Your week brings your capacity information directly into My tasks, alongside the waiting list.",
+          ),
+          figure(
+            "yourWeek",
+            "",
+            callout(
+              "Your week",
+              "See your current workload in one word, along with the tasks contributing to it. Upcoming weeks are also displayed so you can anticipate busy periods.",
+            ),
+            callout(
+              "Claim",
+              "When a waiting task doesn't fit your available capacity, Claim is disabled and the reason is displayed. A smaller task may still fit even when a bigger one doesn't.",
+            ),
+            callout(
+              "The four statuses",
+              "Available, Limited, At capacity and Over capacity give you an immediate understanding of your workload.",
+            ),
+          ),
+          h("What the four statuses mean"),
+          list(
+            "**Available:** Room for at least two more workload points, so even a bigger task fits.",
+            "**Limited:** Room for one more workload point. Quick tasks can still fit, but bigger ones cannot.",
+            "**At capacity:** No remaining room. New tasks are assigned to someone else or remain waiting for someone in the group.",
+            "**Over capacity:** Your workload exceeds your usual weekly capacity. Only an Owner or Administrator can authorize this, and they must provide a reason.",
+          ),
+          h("How a week is counted"),
+          list(
+            "Each open task due that week counts as one. A bigger task counts as two.",
+            "A task is considered bigger when it requires approval, has a checklist of 3 or more items, or publishes to 2 or more platforms.",
+            "Tasks without a due time count toward every week, since they could be scheduled in any of them.",
+            "Completed tasks no longer count. Tasks assigned to an entire group don't count until someone claims them.",
+            "Weeks start on Monday or Sunday, depending on your workspace settings.",
+          ),
+          tip(
+            "For example, if your usual weekly capacity is 3, and you have one quick task and one task requiring approval, your workload is 1 + 2 = 3. You're At capacity.",
+          ),
+          h("Claiming a waiting task"),
+          steps(
+            "Open My tasks. Tasks that couldn't be assigned to anyone with available capacity appear under **Waiting for someone in your group**.",
+            "Claim is enabled when the task fits your available capacity in the week it's due, not necessarily the current week.",
+            "If it doesn't fit, Claim is disabled and displays one of two explanations: **Too big for your week** or **No room in your week**.",
+          ),
+          h("When someone gives you a task"),
+          p(
+            "Leads and people who reassign tasks can't assign work to someone who has no remaining capacity for that week.",
+          ),
+          p(
+            "Owners and Administrators can override this limit when necessary. They must provide a reason, which is included in the notification you receive. Your leads are also notified, and the action is recorded in Activity.",
+          ),
+          p(
+            "When this happens, your workload status changes to **Over capacity**.",
+          ),
+          qa(
+            [
+              "Why does it say At capacity when I only have two tasks?",
+              "One of your tasks is probably considered bigger, meaning it counts as two workload points. Tasks without a due time also count toward every week.",
+            ],
+            [
+              "Can I change my usual week?",
+              "No. Only Owners and Administrators can configure usual weekly capacity. If yours doesn't reflect the amount of work you can realistically take on, speak with your lead.",
+            ],
+            [
+              "Does anyone see my number?",
+              "Other people see your workload status as a word, never the actual capacity number. Only Owners and Administrators can configure and see the number.",
+            ],
+            [
+              "I finished a task. When does my week update?",
+              "Immediately. Completed tasks stop counting toward your workload as soon as they're marked as done.",
+            ],
+          ),
+          related("workload", "my-tasks", "waiting-on-others"),
+        ],
+      },
+      {
+        id: "planning-capacity",
+        title: "Planning around capacity",
+        summary:
+          "Know before you plan whether an event would push a group past its usual week.",
+        tldr: [
+          "A group's usual week is used to warn you when planned work would push it past what it usually takes on.",
+          "Warnings show when you plan an event, a repeating event or several events at once, and when you preview a workflow.",
+          "A warning never stops you from planning. Each group's page shows its next four weeks.",
+        ],
+        overview: [
+          "At the group level, usual weeks provide another layer of visibility. They help you identify when planned work could exceed a group's typical capacity, so you can anticipate bottlenecks before an event is created.",
+        ],
+        requires: ["planEvents"],
+        requiresLabel: "Create events",
+        chapter: "planning",
+        body: [
+          facts(
+            [
+              "Where",
+              "Planning an event, planning several at once, previewing a workflow, and a group's page",
+            ],
+            ["Who", "People who create events"],
+            ["Needs", "A usual week on the group"],
+          ),
+          h("What the warning tells you"),
+          p(
+            "Individual capacity helps Playbook distribute existing work. Group capacity helps you see the impact of upcoming work before it is created.",
+          ),
+          figure(
+            "planningWarning",
+            "A warning on a new event, and a group's coming weeks.",
+            callout(
+              "The warning",
+              "Playbook warns when an event, a recurring event or several planned events together would push a group beyond its usual weekly capacity. The warning is informational and never prevents you from creating the event.",
+            ),
+            callout(
+              "Coming weeks",
+              "Each group's page displays its workload over the next four weeks, provided a usual week has been configured.",
+            ),
+          ),
+          p(
+            "The same warnings also appear in **Preview on a date** within the workflow editor, allowing you to evaluate the expected workload before an event is even planned.",
+          ),
+          qa([
+            "Why don't I see warnings for a group?",
+            "Its usual week is set to None. An Owner or Administrator can set one on the group's page.",
+          ]),
+          related("workload", "new-event", "plan-several", "preview-on-a-date"),
+        ],
+      },
+      {
+        id: "workload",
+        title: "Setting workload capacity",
+        summary:
+          "Configure weekly capacity for people and groups, understand how tasks are distributed, and anticipate workload before planning.",
+        tldr: [
+          "Everyone, every group and the workspace can have a usual week, representing how many tasks they typically take on.",
+          "Playbook uses individual capacity to distribute work to people with the most room. Group capacity helps identify potential overload when planning.",
+          "Owners and Administrators can override someone's capacity when necessary, provided they give a reason that's recorded in Activity.",
+        ],
+        overview: [
+          "Distributing work fairly across a team is about more than assigning tasks to whoever is available. Without a clear understanding of everyone's workload, some people can end up taking on too much while others still have room. The same problem can happen at the group level when planning several projects or events at once.",
+          "We wanted Playbook to account for capacity as part of how work is assigned and planned, rather than leaving administrators and team leads to coordinate everything manually.",
+          "**Usual weeks introduce a capacity model for individuals, groups and the workspace.** Administrators can define how much work each person or group typically takes on in a week, and Playbook uses that information to understand how busy everyone is.",
+          "For individuals, this directly influences task distribution. When work is handed out automatically, Playbook prioritizes people with the most available capacity instead of simply distributing tasks without considering what they already have. Members can also see their own workload through a simple status, without exposing their actual capacity numbers to everyone else.",
+          "We also wanted capacity to remain flexible. Real workloads aren't always predictable, and sometimes a task needs to go to a specific person even when they're already full. That's why Owners and Administrators can override individual capacity when necessary, with a required reason and an activity record to keep those decisions transparent.",
+          "The goal is to make workload distribution more predictable without turning capacity into a rigid limit that prevents teams from getting work done.",
+        ],
+        requires: [
+          "administrator",
+          "manageSettings",
+          "manageMembers",
+          "manageRoles",
+          "manageWorkGroups",
+        ],
+        requiresLabel: "Admins",
+        chapter: "settings",
+        body: [
+          facts(
+            [
+              "Where",
+              "Settings › General (everyone), a member's page (one person), a group's page (the group)",
+            ],
+            ["Who", "Owners and Administrators set usual weeks"],
+            [
+              "People see",
+              "Available, Limited, At capacity or Over capacity, never the number",
+            ],
+            [
+              "Used by",
+              "The hand-out, Claim, Reassign and the planning warnings",
+            ],
+          ),
+          h("How workload works"),
+          p(
+            "Everyone has a usual week: a number representing approximately how many tasks they typically take on, from 1 to 40.",
+          ),
+          p(
+            "Playbook compares that capacity against each person's open tasks for a given week. Each task counts as one workload point, while bigger tasks count as two. The result is translated into a status: Available, Limited, At capacity or Over capacity.",
+          ),
+          p(
+            "Groups can also have their own usual week, representing the combined workload they typically handle. Unlike individual capacity, group capacity doesn't prevent tasks from being assigned. It's used to warn planners when upcoming work could exceed what the group usually takes on.",
+          ),
+          p(
+            "The workspace has a default usual week that applies to everyone unless a different capacity is configured for an individual member.",
+          ),
+          h("Setting usual weeks"),
+          p("Usual weeks can be configured at three levels:"),
+          steps(
+            "**Everyone:** Go to Settings › General › Workload. This is the default capacity for new members, set to 3 tasks per week unless changed.",
+            "**One person:** Open their member page and configure their individual usual week, or leave it following the workspace default.",
+            "**A group:** Open the group's page and configure its usual week, or select None to disable workload warnings for that group.",
+          ),
+          tip(
+            "Start with a realistic baseline and adjust as you learn how your team works. A usual week of 3 means three quick tasks, or one bigger task and one quick one.",
+          ),
+          h("Who gets a task"),
+          p(
+            "Playbook uses individual capacity when deciding who should receive work.",
+          ),
+          list(
+            "**A step that names someone:** The task is assigned to that person when they have available capacity for the week it's due.",
+            "**A group with automatic hand-out enabled:** Playbook assigns each task to the least busy eligible person with available capacity who is free before the task's due time.",
+            "**Nobody has room:** The task stays on My tasks under the group's waiting list, where someone can claim it when capacity becomes available.",
+          ),
+          p(
+            "When someone becomes eligible to take on a waiting task, they can claim it rather than having to wait for a lead to manually redistribute the work.",
+          ),
+          h("Giving a task past someone's capacity"),
+          p(
+            "Sometimes a task needs to go to a specific person even when they have no remaining capacity. Owners and Administrators can override the usual workload restrictions when necessary.",
+          ),
+          figure(
+            "givePast",
+            "Reassigning to someone with no room.",
+            callout(
+              "Why it has to be them",
+              "A reason is required. The assigned person receives it, the group's leads are notified, and the decision is recorded in Activity. Their usual week doesn't change.",
+            ),
+            callout(
+              "Give past capacity",
+              "Only Owners and Administrators can use this option. Other users cannot assign work to someone who has no room.",
+            ),
+          ),
+          h("A task meant for someone"),
+          p(
+            "Sometimes a workflow specifies a particular person for a task, but that person doesn't have enough capacity when the task is created.",
+          ),
+          p(
+            "Rather than forcing an assignment that exceeds their usual week, Playbook keeps the task with its group until the intended person has room.",
+          ),
+          figure(
+            "meantFor",
+            "A task waiting with its group.",
+            callout(
+              "Meant for",
+              "When a workflow names someone who has no room that week, the task waits with the group instead. The group's leads are notified.",
+            ),
+            callout(
+              "Give to",
+              "Once the intended person has available capacity, the task can be assigned to them. The leads receive a notification when they become eligible.",
+            ),
+          ),
+          h("Group usual weeks"),
+          p(
+            "A group's usual week doesn't decide who gets a task. It warns the people planning events when new work would push the group past what it usually takes on: see Planning around capacity.",
+          ),
+          qa(
+            [
+              "Someone says they're overloaded but shows Available. Why?",
+              "Their usual week may be configured too high, or some of their work might not be represented as tasks in Playbook. You can adjust their individual usual week from their member page.",
+            ],
+            [
+              "Does an override change someone's usual week?",
+              "No. An override allows one task to exceed their configured capacity. Their usual week stays the same, and the reason for the override is recorded in Activity.",
+            ],
+            [
+              "Where do I see who was given work past capacity?",
+              "Go to Settings › Activity and look under Workload.",
+            ],
+          ),
+          related("your-week", "planning-capacity", "groups"),
+        ],
+      },
+    ],
+  },
+  {
     id: "time",
     title: "Your time",
+    summary: "Tell Playbook when you're free",
     requires: null,
     chapter: "yourTime",
     articles: [
@@ -680,6 +893,7 @@ export const DocGroups: readonly DocGroup[] = [
   {
     id: "planning",
     title: "Planning events",
+    summary: "Plan an event and get people there",
     requires: ["planEvents"],
     requiresLabel: "Create events",
     chapter: "planning",
@@ -794,6 +1008,7 @@ export const DocGroups: readonly DocGroup[] = [
   {
     id: "several",
     title: "Several events and sets",
+    summary: "Plan many events at once",
     requires: ["planEvents"],
     requiresLabel: "Create events",
     chapter: "several",
@@ -873,6 +1088,7 @@ export const DocGroups: readonly DocGroup[] = [
   {
     id: "team",
     title: "Team availability",
+    summary: "See when your group is free",
     requires: ["viewAvailability"],
     requiresLabel: "See everyone's availability",
     chapter: "teamAvailability",
@@ -935,13 +1151,14 @@ export const DocGroups: readonly DocGroup[] = [
   {
     id: "workflows",
     title: "Workflows",
+    summary: "Create, configure and maintain workflows",
     requires: ["editWorkflows"],
     requiresLabel: "Edit workflows",
     chapter: "workflows",
     articles: [
       {
         id: "workflow",
-        title: "What a workflow is",
+        title: "Building a workflow",
         summary: "A reusable list of tasks for a kind of event.",
         body: [
           p(
@@ -979,7 +1196,7 @@ export const DocGroups: readonly DocGroup[] = [
       },
       {
         id: "step-order",
-        title: "The order of steps",
+        title: "Setting step order",
         summary:
           "Define what needs to happen before a step can start, configure dependencies and keep your workflows in the right order.",
         tldr: [
@@ -1107,7 +1324,7 @@ export const DocGroups: readonly DocGroup[] = [
       },
       {
         id: "flow-view",
-        title: "The Flow view",
+        title: "Visualizing a workflow",
         summary:
           "A workflow's steps, or an event's tasks, in time order with what waits for what.",
         tldr: [
@@ -1194,7 +1411,7 @@ export const DocGroups: readonly DocGroup[] = [
       },
       {
         id: "preview-on-a-date",
-        title: "Preview on a date",
+        title: "Previewing a workflow",
         summary:
           "See the tasks a workflow would create for an event on a date, before planning it.",
         tldr: [
@@ -1282,7 +1499,7 @@ export const DocGroups: readonly DocGroup[] = [
       },
       {
         id: "workflow-changes",
-        title: "Changing a workflow",
+        title: "Updating events from a workflow",
         summary:
           "Upcoming events follow your workflow changes; due times move only when you choose.",
         tldr: [
@@ -1384,6 +1601,7 @@ export const DocGroups: readonly DocGroup[] = [
   {
     id: "approving",
     title: "Approving",
+    summary: "Check work before it counts as done",
     requires: ["approveTasks"],
     requiresLabel: "Approve tasks",
     chapter: "approving",
@@ -1408,6 +1626,7 @@ export const DocGroups: readonly DocGroup[] = [
   {
     id: "settings",
     title: "Settings",
+    summary: "Run the workspace",
     requires: [
       "administrator",
       "manageSettings",
@@ -1536,7 +1755,7 @@ export const DocGroups: readonly DocGroup[] = [
             "**Personal preview:** Only your interface in the current tab is affected. Other members continue using Playbook normally.",
           ),
           tip(
-            "You can also preview how a role experiences Help. Open Help and use its separate View as menu, next to the search.",
+            "Help follows the preview too: while you're viewing as a role, Help lists only the articles that role sees.",
           ),
           qa(
             [
@@ -1549,147 +1768,6 @@ export const DocGroups: readonly DocGroup[] = [
             ],
           ),
           related("roles", "invites"),
-        ],
-      },
-      {
-        id: "workload",
-        title: "Workload and usual weeks",
-        summary:
-          "Configure weekly capacity for people and groups, understand how tasks are distributed, and anticipate workload before planning.",
-        tldr: [
-          "Everyone, every group and the workspace can have a usual week, representing how many tasks they typically take on.",
-          "Playbook uses individual capacity to distribute work to people with the most room. Group capacity helps identify potential overload when planning.",
-          "Owners and Administrators can override someone's capacity when necessary, provided they give a reason that's recorded in Activity.",
-        ],
-        overview: [
-          "Distributing work fairly across a team is about more than assigning tasks to whoever is available. Without a clear understanding of everyone's workload, some people can end up taking on too much while others still have room. The same problem can happen at the group level when planning several projects or events at once.",
-          "We wanted Playbook to account for capacity as part of how work is assigned and planned, rather than leaving administrators and team leads to coordinate everything manually.",
-          "**Workload and usual weeks introduce a capacity model for individuals, groups and the workspace.** Administrators can define how much work each person or group typically takes on in a week, and Playbook uses that information to understand how busy everyone is.",
-          "For individuals, this directly influences task distribution. When work is handed out automatically, Playbook prioritizes people with the most available capacity instead of simply distributing tasks without considering what they already have. Members can also see their own workload through a simple status, without exposing their actual capacity numbers to everyone else.",
-          "At the group and workspace level, usual weeks provide another layer of visibility. They help administrators identify when planned work could exceed a group's typical capacity, allowing them to anticipate bottlenecks before an event or project is created.",
-          "We also wanted capacity to remain flexible. Real workloads aren't always predictable, and sometimes a task needs to go to a specific person even when they're already full. That's why Owners and Administrators can override individual capacity when necessary, with a required reason and an activity record to keep those decisions transparent.",
-          "The goal is to make workload distribution more predictable without turning capacity into a rigid limit that prevents teams from getting work done.",
-        ],
-        body: [
-          facts(
-            [
-              "Where",
-              "Settings › General (everyone), a member's page (one person), a group's page (the group)",
-            ],
-            ["Who", "Owners and Administrators set usual weeks"],
-            [
-              "People see",
-              "Available, Limited, At capacity or Over capacity, never the number",
-            ],
-            [
-              "Used by",
-              "The hand-out, Claim, Reassign and the planning warnings",
-            ],
-          ),
-          h("How workload works"),
-          p(
-            "Everyone has a usual week: a number representing approximately how many tasks they typically take on, from 1 to 40.",
-          ),
-          p(
-            "Playbook compares that capacity against each person's open tasks for a given week. Each task counts as one workload point, while bigger tasks count as two. The result is translated into a status: Available, Limited, At capacity or Over capacity.",
-          ),
-          p(
-            "Groups can also have their own usual week, representing the combined workload they typically handle. Unlike individual capacity, group capacity doesn't prevent tasks from being assigned. It's used to warn planners when upcoming work could exceed what the group usually takes on.",
-          ),
-          p(
-            "The workspace has a default usual week that applies to everyone unless a different capacity is configured for an individual member.",
-          ),
-          h("Setting usual weeks"),
-          p("Usual weeks can be configured at three levels:"),
-          steps(
-            "**Everyone:** Go to Settings › General › Workload. This is the default capacity for new members, set to 3 tasks per week unless changed.",
-            "**One person:** Open their member page and configure their individual usual week, or leave it following the workspace default.",
-            "**A group:** Open the group's page and configure its usual week, or select None to disable workload warnings for that group.",
-          ),
-          tip(
-            "Start with a realistic baseline and adjust as you learn how your team works. A usual week of 3 means three quick tasks, or one bigger task and one quick one.",
-          ),
-          h("Who gets a task"),
-          p(
-            "Playbook uses individual capacity when deciding who should receive work.",
-          ),
-          list(
-            "**A step that names someone:** The task is assigned to that person when they have available capacity for the week it's due.",
-            "**A group with automatic hand-out enabled:** Playbook assigns each task to the least busy eligible person with available capacity who is free before the task's due time.",
-            "**Nobody has room:** The task stays on My tasks under the group's waiting list, where someone can claim it when capacity becomes available.",
-          ),
-          p(
-            "When someone becomes eligible to take on a waiting task, they can claim it rather than having to wait for a lead to manually redistribute the work.",
-          ),
-          h("Giving a task past someone's capacity"),
-          p(
-            "Sometimes a task needs to go to a specific person even when they have no remaining capacity. Owners and Administrators can override the usual workload restrictions when necessary.",
-          ),
-          figure(
-            "givePast",
-            "Reassigning to someone with no room.",
-            callout(
-              "Why it has to be them",
-              "A reason is required. The assigned person receives it, the group's leads are notified, and the decision is recorded in Activity. Their usual week doesn't change.",
-            ),
-            callout(
-              "Give past capacity",
-              "Only Owners and Administrators can use this option. Other users cannot assign work to someone who has no room.",
-            ),
-          ),
-          h("A task meant for someone"),
-          p(
-            "Sometimes a workflow specifies a particular person for a task, but that person doesn't have enough capacity when the task is created.",
-          ),
-          p(
-            "Rather than forcing an assignment that exceeds their usual week, Playbook keeps the task with its group until the intended person has room.",
-          ),
-          figure(
-            "meantFor",
-            "A task waiting with its group.",
-            callout(
-              "Meant for",
-              "When a workflow names someone who has no room that week, the task waits with the group instead. The group's leads are notified.",
-            ),
-            callout(
-              "Give to",
-              "Once the intended person has available capacity, the task can be assigned to them. The leads receive a notification when they become eligible.",
-            ),
-          ),
-          h("Planning warnings"),
-          p(
-            "Individual capacity helps Playbook distribute existing work. Group capacity helps administrators understand the impact of upcoming work before it is created.",
-          ),
-          figure(
-            "planningWarning",
-            "A warning on a new event, and a group's coming weeks.",
-            callout(
-              "The warning",
-              "Playbook warns when an event, a recurring event or several planned events together would push a group beyond its usual weekly capacity. The warning is informational and never prevents you from creating the event.",
-            ),
-            callout(
-              "Coming weeks",
-              "Each group's page displays its workload over the next four weeks, provided a usual week has been configured.",
-            ),
-          ),
-          p(
-            "The same warnings also appear in **Preview on a date** within the workflow editor, allowing you to evaluate the expected workload before an event is even planned.",
-          ),
-          qa(
-            [
-              "Someone says they're overloaded but shows Available. Why?",
-              "Their usual week may be configured too high, or some of their work might not be represented as tasks in Playbook. You can adjust their individual usual week from their member page.",
-            ],
-            [
-              "Does an override change someone's usual week?",
-              "No. An override allows one task to exceed their configured capacity. Their usual week stays the same, and the reason for the override is recorded in Activity.",
-            ],
-            [
-              "Where do I see who was given work past capacity?",
-              "Go to Settings › Activity and look under Workload.",
-            ],
-          ),
-          related("your-week", "groups", "new-event", "plan-several"),
         ],
       },
       {
@@ -1753,6 +1831,7 @@ export const DocGroups: readonly DocGroup[] = [
   {
     id: "account",
     title: "Your account",
+    summary: "Your own sign-in and preferences",
     requires: null,
     chapter: "yours",
     articles: [
@@ -1795,7 +1874,30 @@ const allows = (
 
 /** The groups someone with these permissions sees. */
 export function docsFor(permissions: ReadonlySet<PermissionKey>): DocGroup[] {
-  return DocGroups.filter((group) => allows(group.requires, permissions));
+  return DocGroups.filter((group) => allows(group.requires, permissions))
+    .map((group) => ({
+      ...group,
+      articles: group.articles.filter(
+        (article) =>
+          article.requires === undefined ||
+          allows(article.requires, permissions),
+      ),
+    }))
+    .filter((group) => group.articles.length > 0);
+}
+
+/** An article's title by its id, for links from elsewhere. */
+export function articleTitle(id: string): string | undefined {
+  for (const group of DocGroups)
+    for (const article of group.articles)
+      if (article.id === id) return article.title;
+  return undefined;
+}
+
+/** Who an article is for: its own label, or its group's. */
+export function articleFor(group: DocGroup, article: Article): string | null {
+  if (article.requires !== undefined) return article.requiresLabel ?? null;
+  return group.requiresLabel ?? null;
 }
 
 /** Groups and articles whose words match the search. */
@@ -1806,7 +1908,13 @@ export function searchDocs(
   const words = search.toLowerCase().split(/\s+/).filter(Boolean);
   if (words.length === 0) return [...groups];
   const text = (article: Article) =>
-    [article.title, article.summary, ...article.body.flatMap(blockWords)]
+    [
+      article.title,
+      article.summary,
+      ...(article.tldr ?? []),
+      ...(article.overview ?? []),
+      ...article.body.flatMap(blockWords),
+    ]
       .join(" ")
       .toLowerCase();
   return groups

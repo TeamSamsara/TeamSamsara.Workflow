@@ -4,7 +4,13 @@
 // Author : Gerrah
 // Purpose : What other layers may use from the onboarding feature.
 
-export { DocGroups, docsFor, searchDocs } from "./docs/articles";
+export {
+  articleFor,
+  articleTitle,
+  DocGroups,
+  docsFor,
+  searchDocs,
+} from "./docs/articles";
 export type { Article, Block, DocGroup } from "./docs/articles";
 export { useWalkthrough } from "./hooks/useWalkthrough";
 export type { WalkthroughApi } from "./hooks/WalkthroughContext";
